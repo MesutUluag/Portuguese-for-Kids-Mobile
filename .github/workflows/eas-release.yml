@@ -1,0 +1,313 @@
+name: EAS Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'AGENTS.md'
+      - '.maestro/**'
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Release action to perform'
+        required: true
+        type: choice
+        default: promote_preview_to_production
+        options:
+          - promote_preview_to_production
+          - rollback_ota
+          - native_build
+      update_group_id:
+        description: 'EAS update group UUID (optional for promote; required for rollback)'
+        required: false
+        type: string
+        default: ''
+      destination_channel:
+        description: 'Target channel for rollback_ota (ignored by promote, which always targets production)'
+        required: false
+        type: choice
+        default: production
+        options:
+          - production
+          - preview
+      rollout_percentage:
+        description: 'Staged OTA rollout percentage (1-100; recommended 20 -> 100 after verifying crash-free rate >= 99.5%)'
+        required: false
+        type: string
+        default: '20'
+      force_end_active_rollout:
+        description: 'End any active OTA rollout on the target runtime version (set true when ramping 20% -> 100% or rolling back)'
+        required: false
+        type: boolean
+        default: false
+      platform:
+        description: 'Target platform (default android for initial launch; choose all once iOS is ready)'
+        required: false
+        type: choice
+        default: android
+        options:
+          - android
+          - ios
+          - all
+      auto_submit:
+        description: 'For native_build: auto-submit to store after EAS build completes (keep false for first manual store registration)'
+        required: false
+        type: boolean
+        default: false
+      message:
+        description: 'Optional release/rollback note'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eas-release-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+env:
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  verify:
+    name: Verify Quality Gates
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && inputs.action == 'native_build')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout mobile repo
+        uses: actions/checkout@v4
+
+      - name: Checkout sibling web repo (for core-drift check)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/Portugese-for-Kids
+          path: web-repo
+        continue-on-error: true
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify synced core has no drift
+        run: |
+          if [ -d "web-repo" ]; then
+            node scripts/sync-core.mjs --source ./web-repo --check
+            rm -rf web-repo
+          else
+            echo "Sibling web repo unavailable in this runner; verifying core.lock.json SHA-256 hashes."
+            node scripts/sync-core.mjs --verify-lock
+          fi
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      - name: ESLint check
+        run: npm run lint
+
+      - name: Run Jest unit tests
+        run: npm test -- --ci
+
+      - name: Run Expo Doctor
+        run: npx --yes expo-doctor
+
+  ota-preview:
+    name: Publish Preview OTA Update
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check EXPO_TOKEN configuration
+        id: check_token
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::warning::EXPO_TOKEN secret is not configured; skipping preview OTA update. Add EXPO_TOKEN in GitHub Repository Secrets to enable automated preview OTAs."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout mobile repo
+        if: steps.check_token.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        if: steps.check_token.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Expo and EAS CLI
+        if: steps.check_token.outputs.configured == 'true'
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        if: steps.check_token.outputs.configured == 'true'
+        run: npm ci
+
+      - name: Publish OTA update to preview channel
+        if: steps.check_token.outputs.configured == 'true'
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          FIRST_LINE="$(printf '%s' "$COMMIT_MESSAGE" | head -n 1)"
+          eas update \
+            --environment preview \
+            --channel preview \
+            --platform android \
+            --message "${FIRST_LINE:-Automated preview update}" \
+            --non-interactive
+
+  ota-promote-or-rollback:
+    name: Promote or Rollback OTA Update
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.action == 'promote_preview_to_production' || inputs.action == 'rollback_ota')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Require EXPO_TOKEN
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::EXPO_TOKEN secret is required to promote or roll back an EAS OTA update."
+            exit 1
+          fi
+
+      - name: Validate dispatch inputs
+        env:
+          ACTION: ${{ inputs.action }}
+          UPDATE_GROUP_ID: ${{ inputs.update_group_id }}
+          ROLLOUT_PERCENTAGE: ${{ inputs.rollout_percentage }}
+        run: |
+          if ! [[ "$ROLLOUT_PERCENTAGE" =~ ^[0-9]+$ ]] || [ "$ROLLOUT_PERCENTAGE" -lt 1 ] || [ "$ROLLOUT_PERCENTAGE" -gt 100 ]; then
+            echo "::error::rollout_percentage must be an integer between 1 and 100 (got '$ROLLOUT_PERCENTAGE')."
+            exit 1
+          fi
+          if [ "$ACTION" = "rollback_ota" ] && [ -z "$UPDATE_GROUP_ID" ]; then
+            echo "::error::update_group_id is required when action is rollback_ota."
+            exit 1
+          fi
+
+      - name: Checkout mobile repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Expo and EAS CLI
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Republish update
+        env:
+          ACTION: ${{ inputs.action }}
+          UPDATE_GROUP_ID: ${{ inputs.update_group_id }}
+          DESTINATION_CHANNEL: ${{ inputs.destination_channel }}
+          ROLLOUT_PERCENTAGE: ${{ inputs.rollout_percentage }}
+          FORCE_END_ROLLOUT: ${{ inputs.force_end_active_rollout }}
+          PLATFORM: ${{ inputs.platform }}
+          RELEASE_MESSAGE: ${{ inputs.message }}
+        run: |
+          ARGS=(--non-interactive --platform "$PLATFORM")
+
+          if [ "$ACTION" = "promote_preview_to_production" ]; then
+            TARGET_CHANNEL="production"
+            if [ -n "$UPDATE_GROUP_ID" ]; then
+              ARGS+=(--group "$UPDATE_GROUP_ID")
+            else
+              ARGS+=(--channel preview)
+            fi
+          else
+            TARGET_CHANNEL="$DESTINATION_CHANNEL"
+            ARGS+=(--group "$UPDATE_GROUP_ID")
+          fi
+
+          ARGS+=(--destination-channel "$TARGET_CHANNEL")
+
+          if [ "$ROLLOUT_PERCENTAGE" -lt 100 ]; then
+            ARGS+=(--rollout-percentage "$ROLLOUT_PERCENTAGE")
+          fi
+
+          if [ "$FORCE_END_ROLLOUT" = "true" ]; then
+            ARGS+=(--force-end-active-rollout)
+          fi
+
+          if [ -n "$RELEASE_MESSAGE" ]; then
+            ARGS+=(--message "$RELEASE_MESSAGE")
+          fi
+
+          echo "Running: eas update:republish ${ARGS[*]}"
+          eas update:republish "${ARGS[@]}"
+
+  native-production-build:
+    name: Build Production Native Binaries
+    needs: verify
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.action == 'native_build')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Require EXPO_TOKEN
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::EXPO_TOKEN secret is required to trigger EAS production builds."
+            exit 1
+          fi
+
+      - name: Checkout mobile repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Expo and EAS CLI
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Trigger EAS Production Build
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          # Default to android for initial launch; change fallback to 'all' once iOS App Store is ready
+          PLATFORM: ${{ inputs.platform || 'android' }}
+          AUTO_SUBMIT: ${{ inputs.auto_submit }}
+        run: |
+          ARGS=(--platform "$PLATFORM" --profile production --non-interactive --no-wait)
+          if [ "$EVENT_NAME" = "push" ] || [ "$AUTO_SUBMIT" = "true" ]; then
+            ARGS+=(--auto-submit)
+          fi
+          echo "Running: eas build ${ARGS[*]}"
+          eas build "${ARGS[@]}"

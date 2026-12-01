@@ -1,5 +1,6 @@
 import * as Crypto from 'expo-crypto';
 import * as Updates from 'expo-updates';
+import packageJson from '../../package.json';
 
 export interface CrashReportContext {
   mode: string;
@@ -52,7 +53,7 @@ export async function reportCaughtError(
   error: Error,
   context: CrashReportContext,
 ): Promise<ScrubbedCrashPayload> {
-  const appVersion = '1.0.0';
+  const appVersion = packageJson.version;
   const runtimeVersion = Updates.runtimeVersion ?? 'unknown';
   const updateId = Updates.updateId ?? null;
 

@@ -7,7 +7,7 @@ Companion repositories:
 - **Spring Boot backend:** `../Portugese-for-Kids-Backend`
 - **GitHub:** [MesutUluag/Portuguese-for-Kids-Mobile](https://github.com/MesutUluag/Portuguese-for-Kids-Mobile)
 
-> **Current Status — Phase 2A + Phase 3 + Phase 4 (Flashcards, Grammar Modals, All Games 1–8 & Audio):** Phase 0 spikes, Phase 1 auth/stats/leaderboard, Phase 2A interactive flashcards (`CardsMode` with 646 words, noun gender badges, and **Verb Conjugation**, **Preposition Contraction**, and **Adverb Usage** modals), Phase 3 interactive games (**Game 1 Picture Quiz**, **Game 2 Listen & Find**, **Game 3 Memory Match**, **Game 4 Fill Missing Letter**, **Game 5 Unscramble Word**, **Game 8 Crossword**), Phase 4 interactive games (**Game 6 3×3 Skia Jigsaw Puzzle** & **Game 7 O Mercado / Market Game**), European Portuguese TTS (`pt-PT`), background music, and Wikimedia thumbnail caching (`WordImage`) are live. AI Story Mode follows in Phase 2B.
+> **Current Status — Phases 0–5 Complete · Phase 6 (Store Launch & CI/CD) In Progress:** All core features are implemented and verified (646-word `CardsMode` flashcards, 3 A1/A2 grammar modals, all 8 games including `Game6` 3×3 Skia Jigsaw and `Game7` O Mercado, AI `StoryMode` with SHA-256 disk-cached illustrations & offline template fallback, mode-level `ErrorBoundary` + PII-scrubbed diagnostics, final app icons/splash, Maestro E2E suite, static legal pages, and `.github/workflows/eas-release.yml`). Remaining items are store registration, physical device QA, screenshots, and Play Closed Testing / TestFlight release.
 
 ---
 
@@ -78,18 +78,34 @@ Once the native binary is installed on the emulator, you can iterate quickly wit
 npx expo start --dev-client --clear
 ```
 
-### EAS Cloud Builds (`eas.json`)
+### EAS Cloud Builds & Releases (`eas.json` + `.github/workflows/eas-release.yml`)
 
-| Profile | Distribution | Usage |
-|---|---|---|
-| `development` | Internal (`developmentClient: true`) | Android APK / iOS simulator dev client builds |
-| `preview` | Internal (`apk` on Android) | QA & direct APK sideload testing builds |
-| `internal` | Internal (`app-bundle` on Android) | Signed `.aab` builds for Play Store Internal Testing |
-| `production` | Store (`autoIncrement: true`) | Play Store / App Store release builds |
+| Profile | Environment | Distribution | Usage |
+|---|---|---|---|
+| `development` | `development` | Internal (`developmentClient: true`) | Android APK / iOS simulator dev client builds |
+| `preview` | `preview` | Internal (`apk` on Android) | QA & direct APK sideload testing builds |
+| `internal` | `preview` | Internal (`app-bundle` on Android) | Signed `.aab` builds for Play Store Internal Testing |
+| `production` | `production` | Store (`autoIncrement: true`) | Play Store (Android `internal` draft track) & TestFlight / App Store release builds |
 
 ```bash
-npx eas-cli build --profile development --platform android
+# Push EXPO_PUBLIC_* variables from .env.local to EAS environments
+npx eas-cli env:push --environment preview --path .env.local
+npx eas-cli env:push --environment production --path .env.local
+
+# Trigger a build manually
+npx eas-cli build --profile production --platform all
 ```
+
+#### Automated Release Workflows (`.github/workflows/eas-release.yml`)
+Requires **`EXPO_TOKEN`** in GitHub Repository Secrets and store credentials configured via `npx eas-cli credentials`:
+- **Push to `main` (code/asset changes):** Runs all CI verification gates, then publishes an Android preview OTA update (`eas update --environment preview --channel preview --platform android`).
+- **Manual `workflow_dispatch`:**
+  - `promote_preview_to_production`: Promotes a `preview` update to `production` via `eas update:republish` with configurable staged rollout (`20% → 100%`).
+  - `rollback_ota`: Republishes a previous known-good update group UUID to `production` or `preview`.
+  - `native_build`: Triggers a production EAS build on demand (defaults to `android`; supports `ios`/`all` and optional `--auto-submit`).
+- **Push git tag `v*.*.*`:** Runs all CI verification gates, then triggers `eas build --platform android --profile production --non-interactive --auto-submit --no-wait` *(initial Android-first launch; switch to `all` once iOS App Store is ready, and complete initial manual store registration before using tag auto-submit)*.
+
+App version is managed in a single place (`package.json` `"version"`), which is read automatically by both `app.config.ts` and `src/observability/crashReporter.ts`.
 
 ---
 
@@ -122,9 +138,12 @@ Never edit files under `src/core/` or `src/data/marketItems.mobile.ts` directly 
 
 ```
 Portugese-for-Kids-Mobile/
-├── .github/workflows/ci.yml      # GitHub Actions CI (sync-core:check, typecheck, lint, jest)
+├── .github/workflows/
+│   ├── ci.yml                    # GitHub Actions CI (sync-core:check, typecheck, lint, jest, expo-doctor)
+│   └── eas-release.yml           # Preview OTA on main, manual staged promote/rollback, tagged production builds
+├── .maestro/                     # Deterministic Maestro E2E flows (guest, auth/game/story, account deletion)
 ├── app.config.ts                 # Dynamic Expo SDK 58 config, plugins, EAS projectId & cleartext dev helper
-├── eas.json                      # EAS Build profiles (development, preview, production)
+├── eas.json                      # EAS Build & Submit profiles (development, preview, internal, production)
 ├── metro.config.js               # Metro resolver config (.cjs support + RN 0.88 package exports)
 ├── tsconfig.json                 # Strict app TS config (noUncheckedIndexedAccess: true)
 ├── tsconfig.core.json            # Synced core TS project reference

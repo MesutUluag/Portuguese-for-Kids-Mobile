@@ -1,4 +1,5 @@
 import * as Crypto from 'expo-crypto';
+import packageJson from '../../../package.json';
 import { hashUserId, reportCaughtError, scrubPii } from '@/observability/crashReporter';
 
 jest.mock('expo-crypto', () => ({
@@ -55,6 +56,7 @@ describe('crashReporter', () => {
     });
 
     expect(payload.mode).toBe('story');
+    expect(payload.appVersion).toBe(packageJson.version);
     expect(payload.runtimeVersion).toBe('exposdk:58.0.0');
     expect(payload.updateId).toBe('update-123');
     expect(payload.uidHash).toHaveLength(16);

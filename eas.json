@@ -8,6 +8,7 @@
       "developmentClient": true,
       "distribution": "internal",
       "channel": "development",
+      "environment": "development",
       "env": {
         "EXPO_PUBLIC_CLEARTEXT_HTTP": "1",
         "CMAKE_BUILD_PARALLEL_LEVEL": "1"
@@ -19,6 +20,7 @@
     "preview": {
       "distribution": "internal",
       "channel": "preview",
+      "environment": "preview",
       "env": {
         "CMAKE_BUILD_PARALLEL_LEVEL": "1"
       },
@@ -29,6 +31,7 @@
     "internal": {
       "distribution": "internal",
       "channel": "preview",
+      "environment": "preview",
       "env": {
         "CMAKE_BUILD_PARALLEL_LEVEL": "1"
       },
@@ -39,12 +42,19 @@
     "production": {
       "autoIncrement": true,
       "channel": "production",
+      "environment": "production",
       "env": {
         "CMAKE_BUILD_PARALLEL_LEVEL": "1"
       }
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
+      },
+      "ios": {}
+    }
   }
 }

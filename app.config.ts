@@ -4,6 +4,7 @@ import {
   withGradleProperties,
   type ConfigPlugin,
 } from 'expo/config-plugins';
+import packageJson from './package.json';
 
 function upsertGradleProp(
   props: { type: string; key?: string; value?: string }[],
@@ -84,7 +85,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     name: 'Portuguese for Kids',
     slug: 'portugese-for-kids-mobile',
     scheme: 'portugeseforkids',
-    version: '1.0.0',
+    version: packageJson.version,
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'light',
