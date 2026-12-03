@@ -24,11 +24,13 @@ function upsertGradleProp(
 /**
  * Prevents Android native C++ OOM kills (`clang++ Killed` while compiling
  * `@shopify/react-native-skia`) on cloud CI runners by capping Gradle/CMake
- * parallelism, and restricts internal preview/dev APKs to `arm64-v8a`.
+ * parallelism, restricting dev/preview APKs to `arm64-v8a` and Play Store
+ * AAB builds to physical ARM device ABIs (`armeabi-v7a,arm64-v8a`) so cloud
+ * builds stay well under EAS's 45-minute timeout.
  */
-const withAndroidMemorySafeBuild: ConfigPlugin<{ singleArm64: boolean }> = (
+const withAndroidMemorySafeBuild: ConfigPlugin<{ architectures: string }> = (
   config,
-  { singleArm64 },
+  { architectures },
 ) =>
   withGradleProperties(config, (mod) => {
     upsertGradleProp(
@@ -38,9 +40,7 @@ const withAndroidMemorySafeBuild: ConfigPlugin<{ singleArm64: boolean }> = (
     );
     upsertGradleProp(mod.modResults, 'org.gradle.workers.max', '2');
     upsertGradleProp(mod.modResults, 'org.gradle.parallel', 'false');
-    if (singleArm64) {
-      upsertGradleProp(mod.modResults, 'reactNativeArchitectures', 'arm64-v8a');
-    }
+    upsertGradleProp(mod.modResults, 'reactNativeArchitectures', architectures);
     return mod;
   });
 
@@ -157,6 +157,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const isArm64OnlyApk =
     buildProfile === 'preview' || buildProfile === 'development';
   return withAndroidMemorySafeBuild(withDevCleartextTraffic(baseConfig), {
-    singleArm64: isArm64OnlyApk,
+    architectures: isArm64OnlyApk ? 'arm64-v8a' : 'armeabi-v7a,arm64-v8a',
   });
 };
