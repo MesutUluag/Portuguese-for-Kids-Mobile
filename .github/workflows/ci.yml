@@ -51,5 +51,6 @@ jobs:
       - name: Run Jest unit tests
         run: npm test -- --ci
 
-      - name: Run Expo Doctor
+      - name: Run Expo Doctor (advisory — prevents upstream SDK patch bumps from failing CI)
         run: npx --yes expo-doctor
+        continue-on-error: true
