@@ -277,9 +277,14 @@ jobs:
             ARGS+=(--force-end-active-rollout)
           fi
 
-          if [ -n "$RELEASE_MESSAGE" ]; then
-            ARGS+=(--message "$RELEASE_MESSAGE")
+          if [ -z "${RELEASE_MESSAGE// }" ]; then
+            if [ "$ACTION" = "promote_preview_to_production" ]; then
+              RELEASE_MESSAGE="Promote preview update ${UPDATE_GROUP_ID} to production"
+            else
+              RELEASE_MESSAGE="Rollback ${TARGET_CHANNEL} to update ${UPDATE_GROUP_ID}"
+            fi
           fi
+          ARGS+=(--message "$RELEASE_MESSAGE")
 
           echo "Running: eas update:republish ${ARGS[*]}"
           eas update:republish "${ARGS[@]}"
