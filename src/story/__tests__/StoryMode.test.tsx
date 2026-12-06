@@ -201,4 +201,54 @@ describe('StoryMode component', () => {
     expect(await findByText('Vamos abrir o caderno.')).toBeTruthy();
     expect(getByTestId('story-page-indicator').props.children).toBe('Página 2');
   });
+
+  it('awaits in-flight prefetch on rapid Next instead of duplicating calls or serving stale replies', async () => {
+    const SCHOOL_PAGE_3 = {
+      pt: 'Sim, já abri o meu caderno!',
+      en: 'Yes, I already opened my notebook!',
+      mainEmoji: '✅',
+      bgLeft: '📓',
+      bgRight: '✏️',
+    };
+
+    let resolvePage2!: (value: { page: typeof SCHOOL_PAGE_2; source: 'backend' }) => void;
+    const page2Promise = new Promise<{ page: typeof SCHOOL_PAGE_2; source: 'backend' }>((resolve) => {
+      resolvePage2 = resolve;
+    });
+
+    mockedGetNewStoryPage
+      .mockResolvedValueOnce({ page: SCHOOL_PAGE_1, source: 'backend' })
+      .mockReturnValueOnce(page2Promise)
+      .mockResolvedValueOnce({ page: SCHOOL_PAGE_3, source: 'backend' })
+      .mockResolvedValueOnce({ page: CAFE_PAGE_1, source: 'backend' });
+
+    const { getByTestId, findByText } = await render(<StoryMode language="en" />);
+    expect(await findByText('Bom dia, professora!')).toBeTruthy();
+
+    // Background prefetch for page 2 is still in flight; press Próxima now
+    expect(mockedGetNewStoryPage).toHaveBeenCalledTimes(2);
+    const nextPress = fireEvent.press(getByTestId('story-next-btn'));
+
+    // Should await the in-flight prefetch rather than firing a duplicate request for page 1
+    expect(mockedGetNewStoryPage).toHaveBeenCalledTimes(2);
+
+    resolvePage2({ page: SCHOOL_PAGE_2, source: 'backend' });
+    await nextPress;
+
+    expect(await findByText('Vamos abrir o caderno.')).toBeTruthy();
+    expect(getByTestId('story-page-indicator').props.children).toBe('Página 2');
+
+    // Prefetch for page 3 must use page 2's sentence as previousSentence
+    await waitFor(() => {
+      expect(mockedGetNewStoryPage).toHaveBeenCalledWith(
+        'school',
+        'Vamos abrir o caderno.',
+        ['Bom dia, professora!', 'Vamos abrir o caderno.'],
+      );
+    });
+
+    await fireEvent.press(getByTestId('story-next-btn'));
+    expect(await findByText('Sim, já abri o meu caderno!')).toBeTruthy();
+    expect(getByTestId('story-page-indicator').props.children).toBe('Página 3');
+  });
 });
