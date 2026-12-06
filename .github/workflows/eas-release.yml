@@ -239,11 +239,26 @@ jobs:
 
           if [ "$ACTION" = "promote_preview_to_production" ]; then
             TARGET_CHANNEL="production"
-            if [ -n "$UPDATE_GROUP_ID" ]; then
-              ARGS+=(--group "$UPDATE_GROUP_ID")
-            else
-              ARGS+=(--channel preview)
+            if [ -z "$UPDATE_GROUP_ID" ]; then
+              SOURCE_BRANCH="preview"
+              if CHANNEL_JSON="$(eas channel:view preview --json --non-interactive 2>/dev/null)"; then
+                MAPPED_BRANCH="$(printf '%s' "$CHANNEL_JSON" | node -e "const fs = require('fs'); const data = JSON.parse(fs.readFileSync(0, 'utf8')); const branch = data?.updateBranches?.[0]?.name ?? ''; process.stdout.write(typeof branch === 'string' ? branch : '');" 2>/dev/null || true)"
+                if [ -n "$MAPPED_BRANCH" ]; then
+                  SOURCE_BRANCH="$MAPPED_BRANCH"
+                fi
+              fi
+
+              echo "Resolving latest preview update group from branch '$SOURCE_BRANCH' (platform: $PLATFORM)..."
+              LIST_JSON="$(eas update:list --branch "$SOURCE_BRANCH" --platform "$PLATFORM" --limit 1 --json --non-interactive)"
+              UPDATE_GROUP_ID="$(printf '%s' "$LIST_JSON" | node -e "const fs = require('fs'); const data = JSON.parse(fs.readFileSync(0, 'utf8')); const list = Array.isArray(data) ? data : (Array.isArray(data?.currentPage) ? data.currentPage : []); const group = list[0]?.group ?? ''; process.stdout.write(typeof group === 'string' ? group : '');")"
+
+              if [ -z "$UPDATE_GROUP_ID" ]; then
+                echo "::error::Could not resolve latest update group ID on branch '$SOURCE_BRANCH' for platform '$PLATFORM'. Provide update_group_id explicitly."
+                exit 1
+              fi
+              echo "Resolved latest preview update group ID: $UPDATE_GROUP_ID"
             fi
+            ARGS+=(--group "$UPDATE_GROUP_ID")
           else
             TARGET_CHANNEL="$DESTINATION_CHANNEL"
             ARGS+=(--group "$UPDATE_GROUP_ID")
