@@ -74,8 +74,11 @@ export function useStoryPrefetch(
             return { ownerContext: targetContext, entries: next };
           });
         })
-        .catch(() => {
-          if (activeContextRef.current === targetContext) {
+        .catch((err) => {
+          if (
+            activeContextRef.current === targetContext &&
+            !(err instanceof Error && err.message === 'not-found')
+          ) {
             fetchedRef.current.delete(prompt);
           }
         });

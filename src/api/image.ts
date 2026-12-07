@@ -121,6 +121,10 @@ export async function fetchAndCacheStoryImage(
         return targetFile.uri;
       }
 
+      if (res.status === 404) {
+        throw new Error('not-found');
+      }
+
       if (res.status === 429) {
         throw new Error('rate-limited');
       }
@@ -135,7 +139,9 @@ export async function fetchAndCacheStoryImage(
     } catch (err) {
       if (
         err instanceof Error &&
-        (err.message === 'rate-limited' || err.message === 'unauthorized')
+        (err.message === 'not-found' ||
+          err.message === 'rate-limited' ||
+          err.message === 'unauthorized')
       ) {
         throw err;
       }

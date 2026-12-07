@@ -177,6 +177,19 @@ describe('story image cache & client', () => {
       );
       expect(fetchMock).toHaveBeenCalledTimes(1);
     });
+
+    it('fails immediately on 404 cache miss without retrying', async () => {
+      const fetchMock = jest.fn().mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+      });
+      globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+      await expect(fetchAndCacheStoryImage('uncached bank prompt')).rejects.toThrow(
+        'not-found',
+      );
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('pruneStoryImageCache', () => {
