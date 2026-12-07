@@ -11,6 +11,7 @@ export interface Word {
 export interface StoryPage {
   pt: string;
   en: string;
+  tr?: string;
   mainEmoji: string;
   bgLeft: string;
   bgRight: string;

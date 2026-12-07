@@ -34,11 +34,12 @@ describe('story API & offline template engine', () => {
   });
 
   describe('parseStoryJson', () => {
-    it('strips markdown code fences and extracts valid JSON wrapped in stray prose', () => {
+    it('strips markdown code fences and extracts valid JSON wrapped in stray prose including native tr', () => {
       const raw = `Here is the story page:\n\`\`\`json
       {
         "pt": "Bom dia, professora!",
         "en": "Good morning, teacher!",
+        "tr": "Günaydın, öğretmenim!",
         "mainEmoji": "👩‍🏫",
         "bgLeft": "🏫",
         "bgRight": "☀️",
@@ -50,11 +51,21 @@ describe('story API & offline template engine', () => {
       expect(parsed).toEqual({
         pt: 'Bom dia, professora!',
         en: 'Good morning, teacher!',
+        tr: 'Günaydın, öğretmenim!',
         mainEmoji: '👩‍🏫',
         bgLeft: '🏫',
         bgRight: '☀️',
         imagePrompt: 'child greeting teacher at school',
       });
+    });
+
+    it('accepts legacy JSON without tr or with null tr and normalizes tr to undefined', () => {
+      const parsed = parseStoryJson(
+        '{"pt":"Olá!","en":"Hello!","tr":null,"mainEmoji":"👋","bgLeft":"🏫","bgRight":"☀️"}',
+      );
+      expect(parsed.pt).toBe('Olá!');
+      expect(parsed.tr).toBeUndefined();
+      expect('tr' in parsed).toBe(false);
     });
 
     it('throws when no JSON object is present', () => {
@@ -89,6 +100,18 @@ describe('story API & offline template engine', () => {
         const reply = generateTemplateStoryPage('school', withReply.replyTo);
         expect(reply.replyTo).toBe(withReply.replyTo);
         expect(reply.pt).toBe(withReply.pt);
+      }
+    });
+
+    it('provides a curated Turkish translation for every offline template page across all contexts', () => {
+      const contexts = Object.entries(templatePagesByContext);
+      expect(contexts.length).toBe(12);
+      for (const [, pages] of contexts) {
+        expect(pages.length).toBeGreaterThan(0);
+        for (const page of pages) {
+          expect(typeof page.tr).toBe('string');
+          expect(page.tr?.trim().length).toBeGreaterThan(0);
+        }
       }
     });
   });

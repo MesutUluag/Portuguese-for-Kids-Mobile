@@ -336,11 +336,12 @@ export function StoryMode({
     }
   }, [context, history, index, loading, onStoryPracticed]);
 
-  // Translate active page's English subtitle to Turkish on demand
+  // Translate active page's English subtitle to Turkish only when native `page.tr` is absent
   useEffect(() => {
     const page = history[index];
+    const nativeTr = page?.tr?.trim();
     const en = page?.en;
-    if (language !== 'tr' || !en) {
+    if (language !== 'tr' || nativeTr || !en) {
       return;
     }
     let cancelled = false;
@@ -480,10 +481,14 @@ export function StoryMode({
   const page = history[index];
   const prompt = page ? buildStoryImagePrompt(page, context) : '';
   const cachedImageUrl = prompt ? imageCache.get(prompt) : undefined;
+  const nativeTrText = page?.tr?.trim() ?? '';
   const displayedTrText =
-    language === 'tr' && page?.en && trTranslation?.sourceEn === page.en
-      ? trTranslation.text
-      : '';
+    language !== 'tr'
+      ? ''
+      : nativeTrText ||
+        (page?.en && trTranslation?.sourceEn === page.en
+          ? trTranslation.text
+          : '');
 
   const selectedContextOption =
     STORY_CONTEXT_OPTIONS.find((opt) => opt.value === context) ??

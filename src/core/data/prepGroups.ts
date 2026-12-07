@@ -13,9 +13,9 @@ export const prepGroups: PrepGroup[] = [
     baseEn: 'of / by / from',
     baseTr: 'ait / tarafından / -den',
     examples: [
-      { pt: 'Eu sou de Lisboa.',             en: 'I am from Lisbon.',              tr: 'Ben Lizbon\'dan geliyorum.' },
+      { pt: 'Eu sou de Lisboa.',             en: 'I am from Lisbon.',              tr: 'Ben Lizbonluyum.' },
       { pt: 'Está em cima da televisão.',    en: 'It\'s on top of the TV.',        tr: 'Televizyonun üstünde.' },
-      { pt: 'Gosto do chocolate.',           en: 'I like chocolate.',              tr: 'Çikolatayı severim.' },
+      { pt: 'Gosto do verão.',               en: 'I like summer.',                 tr: 'Yazı severim.' },
     ],
     members: ['de', 'do', 'da', 'dos', 'das', 'dum', 'duma', 'duns', 'dumas'],
     definite: [
@@ -37,9 +37,9 @@ export const prepGroups: PrepGroup[] = [
     baseEn: 'in / on / at',
     baseTr: 'içinde / üzerinde / -de',
     examples: [
-      { pt: 'Estou na escola.',              en: 'I am in the school.',             tr: 'Okulda(y)ım.' },
-      { pt: 'Ela está no carro.',            en: 'She is in the car.',              tr: 'O arabada.' },
-      { pt: 'Ele está num café.',            en: 'He is in a café.',               tr: 'O bir kafede.' },
+      { pt: 'Estou na escola.',              en: 'I am in the school.',             tr: 'Okuldayım.' },
+      { pt: 'Ela está no carro.',            en: 'She is in the car.',              tr: 'Arabada.' },
+      { pt: 'Ele está num café.',            en: 'He is in a café.',               tr: 'Bir kafede.' },
     ],
     members: ['em', 'no', 'na', 'nos', 'nas', 'num', 'numa', 'nuns', 'numas'],
     definite: [
@@ -113,8 +113,8 @@ export const prepGroups: PrepGroup[] = [
       { pt: 'Eu vou para Portugal.',         en: 'I go to Portugal.',               tr: 'Portekiz\'e gidiyorum.',         label: 'Destination',   labelTr: 'Varış Yeri' },
       { pt: 'Isto é para ti.',               en: 'This is for you.',                tr: 'Bu senin için.',                 label: 'Recipient',     labelTr: 'Alıcı' },
       { pt: 'Falta uma hora para o jantar.', en: 'There is one hour until dinner.', tr: 'Akşam yemeğine bir saat var.',   label: 'Time / Deadline', labelTr: 'Zaman / Son Tarih' },
-      { pt: 'Ela estuda para aprender.',     en: 'She studies in order to learn.',  tr: 'O öğrenmek için çalışıyor.',     label: 'Purpose',       labelTr: 'Amaç' },
-      { pt: 'Comprei flores para a mãe.',    en: 'I bought flowers for mum.',       tr: 'Annem için çiçek aldım.',        label: 'Beneficiary',   labelTr: 'Yararlanan' },
+      { pt: 'Ela estuda para aprender.',     en: 'She studies in order to learn.',  tr: 'Öğrenmek için ders çalışıyor.',  label: 'Purpose',       labelTr: 'Amaç' },
+      { pt: 'Comprei flores para a mãe.',    en: 'I bought flowers for mum.',       tr: 'Annem için çiçek aldım.',        label: 'Beneficiary',   labelTr: 'Kimin İçin' },
     ],
     members: ['para'],
     definite: [],

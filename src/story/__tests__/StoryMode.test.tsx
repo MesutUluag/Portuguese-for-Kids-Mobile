@@ -171,7 +171,27 @@ describe('StoryMode component', () => {
     expect(await findByText('Quero um bolo de arroz.')).toBeTruthy();
   });
 
-  it('translates sentence to Turkish when language is set to tr and cancels speech on unmount', async () => {
+  it('uses native page.tr directly without calling translateToTurkish when provided', async () => {
+    mockedGetNewStoryPage.mockResolvedValueOnce({
+      page: {
+        pt: 'Claro, qual é a tua dúvida?',
+        en: 'Sure, what is your question?',
+        tr: 'Tabii ki, sormak istediğin ne?',
+        mainEmoji: '👩‍🏫',
+        bgLeft: '🏫',
+        bgRight: '❓',
+      },
+      source: 'backend',
+    });
+
+    const { findByText } = await render(<StoryMode language="tr" />);
+
+    expect(await findByText('Claro, qual é a tua dúvida?')).toBeTruthy();
+    expect(await findByText('Tabii ki, sormak istediğin ne?')).toBeTruthy();
+    expect(mockedTranslateToTurkish).not.toHaveBeenCalled();
+  });
+
+  it('falls back to translateToTurkish when language is tr and page.tr is missing', async () => {
     const { findByText, unmount } = await render(<StoryMode language="tr" />);
 
     expect(await findByText('Bom dia, professora!')).toBeTruthy();

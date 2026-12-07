@@ -29,6 +29,7 @@ export function isStoryPage(value: unknown): value is StoryPage {
     obj.pt.trim().length > 0 &&
     typeof obj.en === 'string' &&
     obj.en.trim().length > 0 &&
+    (obj.tr === undefined || obj.tr === null || typeof obj.tr === 'string') &&
     typeof obj.mainEmoji === 'string' &&
     typeof obj.bgLeft === 'string' &&
     typeof obj.bgRight === 'string' &&
@@ -51,7 +52,14 @@ export function parseStoryJson(raw: string): StoryPage {
   if (!isStoryPage(parsed)) {
     throw new Error('Parsed JSON is not a valid StoryPage');
   }
-  return parsed;
+  const normalized: StoryPage = { ...parsed };
+  const rawTr = (parsed as { tr?: unknown }).tr;
+  if (typeof rawTr === 'string' && rawTr.trim().length > 0) {
+    normalized.tr = rawTr.trim();
+  } else {
+    delete normalized.tr;
+  }
+  return normalized;
 }
 
 /**
@@ -117,6 +125,7 @@ export function generateTemplateStoryPage(
   return {
     pt: 'Bom dia, professora!',
     en: 'Good morning, teacher!',
+    tr: 'Günaydın, öğretmenim!',
     mainEmoji: '👩‍🏫',
     bgLeft: '🏫',
     bgRight: '☀️',

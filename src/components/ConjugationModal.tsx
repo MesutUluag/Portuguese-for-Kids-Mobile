@@ -22,6 +22,14 @@ export interface ConjugationModalProps {
 
 const FP_PREFIXES = ['vou', 'vais', 'vai', 'vamos', 'vão'] as const;
 const AC_PREFIXES = ['estou a', 'estás a', 'está a', 'estamos a', 'estão a'] as const;
+const REFLEXIVE_CLITICS = ['-me', '-te', '-se', '-nos', '-se'] as const;
+
+function formatPeriphrasticInfinitive(infinitive: string, rowIndex: number): string {
+  if (infinitive.endsWith('-me')) {
+    return `${infinitive.slice(0, -3)}${REFLEXIVE_CLITICS[rowIndex] ?? '-me'}`;
+  }
+  return infinitive;
+}
 
 function AudioBtn({ form, language }: { form: string; language: 'en' | 'tr' }) {
   const isTr = language === 'tr';
@@ -112,8 +120,9 @@ function A1Table({
             </View>
 
             {rows.map((row, i) => {
-              const fp = `${FP_PREFIXES[i] ?? ''} ${infinitive}`.trim();
-              const ac = `${AC_PREFIXES[i] ?? ''} ${infinitive}`.trim();
+              const inf = formatPeriphrasticInfinitive(infinitive, i);
+              const fp = `${FP_PREFIXES[i] ?? ''} ${inf}`.trim();
+              const ac = `${AC_PREFIXES[i] ?? ''} ${inf}`.trim();
               const isEven = i % 2 === 1;
               return (
                 <View
@@ -156,11 +165,11 @@ function A1Table({
 
       <View style={styles.examplesRow}>
         {[
-          { pt: exPresente, tr: exPresenteTr, en: exPresenteEn },
-          { pt: exFuturo, tr: exFuturoTr, en: exFuturoEn },
-          { pt: exContinua, tr: exContinuaTr, en: exContinuaEn },
+          { key: 'presente', pt: exPresente, tr: exPresenteTr, en: exPresenteEn },
+          { key: 'futuro', pt: exFuturo, tr: exFuturoTr, en: exFuturoEn },
+          { key: 'continua', pt: exContinua, tr: exContinuaTr, en: exContinuaEn },
         ].map((item) => (
-          <View key={item.pt} style={styles.exampleBox}>
+          <View key={item.key} style={styles.exampleBox}>
             <View style={styles.examplePtRow}>
               <Text style={styles.examplePtText} maxFontSizeMultiplier={1.25}>
                 💬 {item.pt}
@@ -210,18 +219,29 @@ function A1Table({
 interface A2TableProps {
   perfeito: ConjugationRow[];
   imperfeito: ConjugationRow[];
+  exPerfeito: string;
+  exPerfeitoEn: string;
+  exPerfeitoTr: string;
+  exImperfeito: string;
+  exImperfeitoEn: string;
+  exImperfeitoTr: string;
   language: 'en' | 'tr';
 }
 
-function A2Table({ perfeito, imperfeito, language }: A2TableProps) {
+function A2Table({
+  perfeito,
+  imperfeito,
+  exPerfeito,
+  exPerfeitoEn,
+  exPerfeitoTr,
+  exImperfeito,
+  exImperfeitoEn,
+  exImperfeitoTr,
+  language,
+}: A2TableProps) {
   const isTr = language === 'tr';
   const perfeitoHint = isTr ? '🎯 Bitmiş / Dün' : '🎯 Completed / Yesterday';
   const imperfeitoHint = isTr ? '🔄 Alışkanlık / Geçmiş' : '🔄 Habit / Past';
-
-  const perfeitoFirst = perfeito[0]?.form ?? '';
-  const imperfeitoFirst = imperfeito[0]?.form ?? '';
-  const perfeitoExampleText = `Ontem ${perfeitoFirst} muito.`;
-  const imperfeitoExampleText = `Antigamente ${imperfeitoFirst} muito.`;
 
   return (
     <>
@@ -289,14 +309,20 @@ function A2Table({ perfeito, imperfeito, language }: A2TableProps) {
       </View>
 
       <View style={styles.examplesRow}>
-        {[perfeitoExampleText, imperfeitoExampleText].map((text) => (
-          <View key={text} style={styles.exampleBox}>
+        {[
+          { key: 'perfeito', pt: exPerfeito, tr: exPerfeitoTr, en: exPerfeitoEn },
+          { key: 'imperfeito', pt: exImperfeito, tr: exImperfeitoTr, en: exImperfeitoEn },
+        ].map((item) => (
+          <View key={item.key} style={styles.exampleBox}>
             <View style={styles.examplePtRow}>
               <Text style={styles.examplePtText} maxFontSizeMultiplier={1.25}>
-                💬 {text}
+                💬 {item.pt}
               </Text>
-              <AudioBtn form={text} language={language} />
+              <AudioBtn form={item.pt} language={language} />
             </View>
+            <Text style={styles.exampleTransText} maxFontSizeMultiplier={1.25}>
+              {isTr ? item.tr : item.en}
+            </Text>
           </View>
         ))}
       </View>
@@ -328,7 +354,7 @@ export function ConjugationModal({
 
   const isTr = language === 'tr';
   const verbDisplay = verb.toUpperCase();
-  const ppSentence = `Tenho ${data.a2.participioPassado} muito.`;
+  const ppSentence = data.a2.exParticipio;
 
   return (
     <Modal
@@ -402,7 +428,7 @@ export function ConjugationModal({
             {activeLevel === 'a1' ? (
               <A1Table
                 rows={data.a1.presente}
-                infinitive={verb}
+                infinitive={data.infinitive ?? verb}
                 exPresente={data.a1.exPresente}
                 exFuturo={data.a1.exFuturo}
                 exContinua={data.a1.exContinua}
@@ -420,6 +446,12 @@ export function ConjugationModal({
                 <A2Table
                   perfeito={data.a2.preteritoPerfeito}
                   imperfeito={data.a2.preteritoImperfeito}
+                  exPerfeito={data.a2.exPerfeito}
+                  exPerfeitoEn={data.a2.exPerfeitoEn}
+                  exPerfeitoTr={data.a2.exPerfeitoTr}
+                  exImperfeito={data.a2.exImperfeito}
+                  exImperfeitoEn={data.a2.exImperfeitoEn}
+                  exImperfeitoTr={data.a2.exImperfeitoTr}
                   language={language}
                 />
 

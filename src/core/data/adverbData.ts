@@ -111,7 +111,7 @@ export const adverbGroups: AdverbGroup[] = [
         meaningTr: 'geç / gecikmiş',
         examples: [
           { pt: 'Desculpa, estou atrasado!', en: 'Sorry, I am late!', tr: 'Özür dilerim, geç kaldım!' },
-          { pt: 'O autocarro está atrasado.', en: 'The bus is late.', tr: 'Otobüs geç kalıyor.' },
+          { pt: 'O autocarro está atrasado.', en: 'The bus is late.', tr: 'Otobüs gecikti.' },
           { pt: 'Ele chegou atrasado à escola.', en: 'He arrived at school late.', tr: 'Okula geç geldi.' },
         ],
       },
@@ -310,8 +310,8 @@ export const adverbGroups: AdverbGroup[] = [
         meaningEn: 'far / far away',
         meaningTr: 'uzak / uzakta',
         examples: [
-          { pt: 'A minha escola fica longe.', en: 'My school is far.', tr: 'Okulım uzakta.' },
-          { pt: 'Os avós dela vivem longe.', en: 'Her grandparents live far away.', tr: 'Büyükannesiler uzakta yaşıyor.' },
+          { pt: 'A minha escola fica longe.', en: 'My school is far.', tr: 'Okulum uzakta.' },
+          { pt: 'Os avós dela vivem longe.', en: 'Her grandparents live far away.', tr: 'Büyükanne ve büyükbabası uzakta yaşıyor.' },
           { pt: 'Não fiques longe!', en: "Don't go far!", tr: 'Uzaklaşma!' },
         ],
       },
@@ -377,7 +377,7 @@ export const adverbGroups: AdverbGroup[] = [
         examples: [
           { pt: 'Os pássaros voam acima das nuvens.', en: 'The birds fly above the clouds.', tr: 'Kuşlar bulutların üzerinde uçuyor.' },
           { pt: 'O meu quarto fica acima da cozinha.', en: 'My bedroom is above the kitchen.', tr: 'Odam mutfağın üstünde.' },
-          { pt: 'Olha acima!', en: 'Look up!', tr: 'Yukarı bak!' },
+          { pt: 'A nota está acima da média.', en: 'The grade is above average.', tr: 'Not ortalamanın üzerinde.' },
         ],
       },
       {
@@ -416,7 +416,7 @@ export const adverbGroups: AdverbGroup[] = [
         examples: [
           { pt: 'Vem cá, por favor!', en: 'Come here, please!', tr: 'Buraya gel, lütfen!' },
           { pt: 'Fica cá com a avó.', en: 'Stay here with grandma.', tr: 'Büyükanneyle burada kal.' },
-          { pt: 'Cá em Portugal o verão é quente.', en: 'Here in Portugal the summer is hot.', tr: 'Burada Portekiz\'de yaz sıcak olur.' },
+          { pt: 'Cá em Portugal o verão é quente.', en: 'Here in Portugal the summer is hot.', tr: 'Burada, Portekiz\'de yaz sıcak olur.' },
         ],
       },
       {
@@ -440,9 +440,9 @@ export const adverbGroups: AdverbGroup[] = [
         meaningEn: 'there — general area, often out of sight',
         meaningTr: 'orada — genel alan, çoğunlukla görünmez mesafe',
         examples: [
-          { pt: 'O meu avô mora lá no Porto.', en: 'My grandfather lives there in Porto.', tr: 'Dedem orada Porto\'da yaşıyor.' },
+          { pt: 'O meu avô mora lá no Porto.', en: 'My grandfather lives there in Porto.', tr: 'Dedem orada, Porto\'da yaşıyor.' },
           { pt: 'Já fui lá uma vez.', en: 'I have been there once.', tr: 'Oraya bir kez gittim.' },
-          { pt: 'Lá está muito frio no inverno.', en: 'It is very cold there in winter.', tr: 'Kışın orada çok soğuk.' },
+          { pt: 'Lá está muito frio no inverno.', en: 'It is very cold there in winter.', tr: 'Kışın orada hava çok soğuk olur.' },
         ],
       },
       {
@@ -476,7 +476,7 @@ export const adverbGroups: AdverbGroup[] = [
         meaningTr: 'çok / çok fazla',
         examples: [
           { pt: 'Ela é muito simpática.', en: 'She is very nice.', tr: 'O çok kibar.' },
-          { pt: 'Tenho muito fome!', en: 'I am very hungry!', tr: 'Çok açım!' },
+          { pt: 'Tenho muita fome!', en: 'I am very hungry!', tr: 'Çok açım!' },
           { pt: 'Obrigado, gostei muito!', en: 'Thank you, I liked it a lot!', tr: 'Teşekkürler, çok beğendim!' },
         ],
       },
@@ -567,7 +567,7 @@ export const adverbGroups: AdverbGroup[] = [
         meaningTr: 'sadece / yalnız',
         examples: [
           { pt: 'Só quero água.', en: 'I only want water.', tr: 'Sadece su istiyorum.' },
-          { pt: 'Ele foi só ao parque.', en: 'He went to the park alone.', tr: 'Parka yalnız gitti.' },
+          { pt: 'Ele vive só.', en: 'He lives alone.', tr: 'Yalnız yaşıyor.' },
           { pt: 'Tenho só um gato.', en: 'I only have one cat.', tr: 'Sadece bir kedim var.' },
         ],
       },
@@ -628,7 +628,7 @@ export const adverbGroups: AdverbGroup[] = [
         meaningTr: 'kesinlikle / elbette',
         examples: [
           { pt: 'Certamente vou à festa.', en: 'I will certainly go to the party.', tr: 'Partiye kesinlikle gideceğim.' },
-          { pt: 'Ela certamente sabe a resposta.', en: 'She certainly knows the answer.', tr: 'O kesinlikle cevabı biliyor.' },
+          { pt: 'Ela certamente sabe a resposta.', en: 'She certainly knows the answer.', tr: 'Cevabı kesinlikle biliyor.' },
           { pt: 'Isso é certamente verdade.', en: 'That is certainly true.', tr: 'Bu kesinlikle doğru.' },
         ],
       },
@@ -724,7 +724,7 @@ export const adverbGroups: AdverbGroup[] = [
         meaningTr: 'de / da / ayrıca',
         examples: [
           { pt: 'Eu também quero ir!', en: 'I also want to go!', tr: 'Ben de gitmek istiyorum!' },
-          { pt: 'Ele fala inglês e também português.', en: 'He speaks English and also Portuguese.', tr: 'O İngilizce ve ayrıca Portekizce konuşuyor.' },
+          { pt: 'Ele fala inglês e também português.', en: 'He speaks English and also Portuguese.', tr: 'İngilizce ve aynı zamanda Portekizce konuşuyor.' },
           { pt: 'A minha irmã também tem um gato.', en: 'My sister also has a cat.', tr: 'Kız kardeşimin de bir kedisi var.' },
         ],
       },
