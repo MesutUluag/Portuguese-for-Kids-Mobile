@@ -129,6 +129,23 @@ export const prepGroups: PrepGroup[] = [
       tr: '💡 "Para" ve "a" farkı: Kısa bir gezi için "a" kullanın (Vou a Lisboa → gidip dönmek). Uzun süreli ya da kalıcı taşınma için "para" kullanın (Eu vou para Portugal → oraya taşınıyorum).',
     },
   },
+  // ── SOB ────────────────────────────────────────────────────────────────────
+  {
+    base: 'sob',
+    baseEn: 'under / beneath',
+    baseTr: 'altında',
+    examples: [
+      { pt: 'O gato dorme sob a mesa.',            en: 'The cat sleeps under the table.',       tr: 'Kedi masanın altında uyuyor.',        label: 'Position', labelTr: 'Konum' },
+      { pt: 'Descansamos sob uma árvore no parque.', en: 'We rest under a tree in the park.',     tr: 'Parkta bir ağacın altında dinleniyoruz.', label: 'Shade',    labelTr: 'Gölge' },
+      { pt: 'As chaves estão sob o caderno.',       en: 'The keys are under the notebook.',      tr: 'Anahtarlar defterin altında.' },
+    ],
+    members: ['sob'],
+    definite: [],
+    tip: {
+      en: '💡 "Sob" vs. "debaixo de": Both mean "under", and "sob" does not contract with articles. "Debaixo de" is more common in everyday speech (debaixo da mesa), while "sob" is shorter and slightly more formal (sob a mesa).',
+      tr: '💡 "Sob" ve "debaixo de" farkı: İkisi de "altında" demektir ve "sob" artikellerle birleşmez. Günlük konuşmada "debaixo de" daha yaygındır (debaixo da mesa), "sob" ise daha kısa ve biraz daha resmidir (sob a mesa).',
+    },
+  },
 ];
 
 /** Map from every member word to its group — for O(1) lookup in CardsMode */
