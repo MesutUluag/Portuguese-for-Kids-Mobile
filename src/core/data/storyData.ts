@@ -381,7 +381,11 @@ export const templatePagesByContext: Record<string, StoryPage[]> = {
     // Greeting — applicant speaks
     { pt: "Bom dia! Tenho uma marcação para as dez horas.", en: "Good morning! I have an appointment at ten o'clock.", tr: "Günaydın! Saat on için randevum var.", mainEmoji: "📋", bgLeft: "🏛️", bgRight: "👨‍💼" },
     { pt: "Venho candidatar-me ao visto D7.", en: "I am here to apply for the D7 visa.", tr: "D7 vizesine başvurmaya geldim.", mainEmoji: "📄", bgLeft: "🏛️", bgRight: "👨‍💼" },
-    { pt: "Trabalho remotamente e quero o visto D8.", en: "I work remotely and I want the D8 visa.", tr: "Uzaktan çalışıyorum ve D8 vizesi istiyorum.", mainEmoji: "💻", bgLeft: "🌍", bgRight: "📋" },
+    { pt: "Trabalho remotamente e quero o visto D9.", en: "I work remotely and I want the D9 visa.", tr: "Uzaktan çalışıyorum ve D9 vizesi istiyorum.", mainEmoji: "💻", bgLeft: "🌍", bgRight: "📋" },
+    // Entrance security check-in
+    { pt: "Bom dia, tem marcação para hoje?", en: "Good morning, do you have an appointment today?", tr: "Günaydın, bugün için randevunuz var mı?", mainEmoji: "📋", bgLeft: "🛡️", bgRight: "🏛️" },
+    { pt: "Sim, o meu nome está na lista.", en: "Yes, my name is on the list.", tr: "Evet, adım listede var.", mainEmoji: "✅", bgLeft: "📋", bgRight: "🏛️", replyTo: "Bom dia, tem marcação para hoje?" },
+    { pt: "Está bem, aguarde pela sua vez.", en: "Okay, please wait for your turn.", tr: "Tamam, sıranız gelene kadar bekleyin.", mainEmoji: "⏳", bgLeft: "🛡️", bgRight: "🪑", replyTo: "Sim, o meu nome está na lista." },
     // Officer greets and checks
     { pt: "Bom dia, qual é o motivo da sua visita?", en: "Good morning, what is the reason for your visit?", tr: "Günaydın, ziyaretinizin amacı nedir?", mainEmoji: "👨‍💼", bgLeft: "🏛️", bgRight: "📋" },
     { pt: "Tem marcação?", en: "Do you have an appointment?", tr: "Randevunuz var mı?", mainEmoji: "👨‍💼", bgLeft: "🏛️", bgRight: "📅", replyTo: "Bom dia! Tenho uma marcação para as dez horas." },
@@ -393,7 +397,7 @@ export const templatePagesByContext: Record<string, StoryPage[]> = {
     { pt: "Trouxe o extrato bancário dos últimos três meses.", en: "I brought the bank statement from the last three months.", tr: "Son üç ayın banka hesap özetini getirdim.", mainEmoji: "📋", bgLeft: "🏛️", bgRight: "👨‍💼" },
     // Officer replies about documents
     { pt: "Falta o registo criminal apostilado, tem de trazer o original.", en: "The apostilled criminal record is missing, you must bring the original.", tr: "Apostilli adli sicil kaydı eksik, aslını getirmeniz gerekiyor.", mainEmoji: "👨‍💼", bgLeft: "📄", bgRight: "⚠️", replyTo: "Tenho o NIF e o contrato de arrendamento registado." },
-    { pt: "Precisa de uma declaração da empresa a autorizar o trabalho remoto.", en: "You need a declaration from the company authorising remote work.", tr: "Şirketten uzaktan çalışmaya izin veren bir belgeye ihtiyacınız var.", mainEmoji: "👨‍💼", bgLeft: "💻", bgRight: "📋", replyTo: "Trabalho remotamente e quero o visto D8." },
+    { pt: "Precisa da declaração de trabalho remoto.", en: "You need the remote work declaration.", tr: "Uzaktan çalışma beyanına ihtiyacınız var.", mainEmoji: "👨‍💼", bgLeft: "💻", bgRight: "📋", replyTo: "Trabalho remotamente e quero o visto D9." },
     { pt: "O seu seguro de saúde tem de cobrir Portugal.", en: "Your health insurance must cover Portugal.", tr: "Sağlık sigortanızın Portekiz'i kapsaması gerekiyor.", mainEmoji: "👨‍💼", bgLeft: "🏛️", bgRight: "💊", replyTo: "Trouxe o extrato bancário dos últimos três meses." },
     // Waiting and understanding — applicant speaks
     { pt: "Quanto tempo tenho de esperar?", en: "How long do I have to wait?", tr: "Ne kadar beklemem gerekiyor?", mainEmoji: "⏳", bgLeft: "🏛️", bgRight: "❓" },
@@ -407,7 +411,12 @@ export const templatePagesByContext: Record<string, StoryPage[]> = {
     { pt: "Qual é o próximo passo depois de entregar os documentos?", en: "What is the next step after submitting the documents?", tr: "Belgeleri teslim ettikten sonraki adım nedir?", mainEmoji: "❓", bgLeft: "🏛️", bgRight: "👨‍💼" },
     { pt: "Quando fica pronto o cartão de residência?", en: "When will the residence card be ready?", tr: "Oturma kartı ne zaman hazır olur?", mainEmoji: "📅", bgLeft: "🏛️", bgRight: "❓" },
     // Officer replies about timeline
-    { pt: "O prazo habitual é de sessenta dias úteis.", en: "The usual deadline is sixty working days.", tr: "Normal süre altmış iş günüdür.", mainEmoji: "👨‍💼", bgLeft: "📅", bgRight: "🏛️", replyTo: "Quando fica pronto o cartão de residência?" },
+    { pt: "O prazo legal é noventa dias úteis.", en: "The legal period is ninety working days.", tr: "Yasal süre doksan iş günüdür.", mainEmoji: "👨‍💼", bgLeft: "📅", bgRight: "🏛️", replyTo: "Quando fica pronto o cartão de residência?" },
+    // Post-appointment CTT & travel rules
+    { pt: "Posso viajar na Europa só com recibo?", en: "Can I travel in Europe with only the receipt?", tr: "Sadece alındı belgesiyle Avrupa'da seyahat edebilir miyim?", mainEmoji: "✈️", bgLeft: "📄", bgRight: "🇪🇺" },
+    { pt: "Este recibo só vale em Portugal.", en: "This receipt is only valid in Portugal.", tr: "Bu alındı belgesi sadece Portekiz'de geçerlidir.", mainEmoji: "📄", bgLeft: "🇵🇹", bgRight: "🏛️", replyTo: "Posso viajar na Europa só com recibo?" },
+    { pt: "Recebi um aviso dos CTT no correio.", en: "I received a CTT notice in the mail.", tr: "Postada bir CTT teslimat bildirimi aldım.", mainEmoji: "📬", bgLeft: "💌", bgRight: "🪪" },
+    { pt: "Pode levantar o cartão nos CTT.", en: "You can pick up the card at CTT.", tr: "Kartı CTT şubesinden teslim alabilirsiniz.", mainEmoji: "🪪", bgLeft: "📬", bgRight: "✅", replyTo: "Recebi um aviso dos CTT no correio." },
     // Goodbye
     { pt: "Obrigado! Até logo.", en: "Thank you! Goodbye.", tr: "Teşekkürler! Hoşça kalın.", mainEmoji: "👋", bgLeft: "🏛️", bgRight: "😊" },
     { pt: "Boa sorte com o seu processo.", en: "Good luck with your application.", tr: "Başvurunuzda bol şans dilerim.", mainEmoji: "👨‍💼", bgLeft: "🏛️", bgRight: "⭐", replyTo: "Obrigado! Até logo." },
