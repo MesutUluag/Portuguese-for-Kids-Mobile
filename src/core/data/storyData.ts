@@ -490,34 +490,35 @@ export const templatePagesByContext: Record<string, StoryPage[]> = {
   ],
 
   gas_station: [
-    // Fuel — driver speaks
-    { pt: "Bom dia! Queria trinta euros de gasóleo, se faz favor.", en: "Good morning! I would like thirty euros of diesel, please.", tr: "Günaydın! Otuz euroluk dizel yakıt istiyorum, lütfen.", mainEmoji: "⛽", bgLeft: "🚗", bgRight: "👨‍🔧" },
-    { pt: "Pode encher o depósito, se faz favor?", en: "Can you fill up the tank, please?", tr: "Depoyu doldurabilir misiniz, lütfen?", mainEmoji: "⛽", bgLeft: "🚗", bgRight: "👨‍🔧" },
-    { pt: "Este carro usa gasóleo ou gasolina?", en: "Does this car use diesel or petrol?", tr: "Bu araba dizel mi yoksa benzinli mi?", mainEmoji: "❓", bgLeft: "⛽", bgRight: "🚗" },
-    { pt: "Qual é o preço da gasolina por litro hoje?", en: "What is the price of petrol per litre today?", tr: "Bugün benzinin litre fiyatı ne kadar?", mainEmoji: "💰", bgLeft: "⛽", bgRight: "❓" },
-    // Attendant replies about fuel
-    { pt: "Que bomba usou, se faz favor?", en: "Which pump did you use, please?", tr: "Hangi pompayı kullandınız acaba, lütfen?", mainEmoji: "👨‍🔧", bgLeft: "⛽", bgRight: "❓", replyTo: "Bomba número três. Posso pagar com MB Way?" },
-    { pt: "O gasóleo está a um euro e cinquenta e nove.", en: "The diesel is at one euro fifty-nine.", tr: "Dizel bir euro elli dokuz sent.", mainEmoji: "💰", bgLeft: "👨‍🔧", bgRight: "⛽", replyTo: "Qual é o preço da gasolina por litro hoje?" },
-    { pt: "O seu carro usa gasolina sem chumbo.", en: "Your car uses unleaded petrol.", tr: "Arabanız kurşunsuz benzin kullanıyor.", mainEmoji: "👨‍🔧", bgLeft: "⛽", bgRight: "✅", replyTo: "Este carro usa gasóleo ou gasolina?" },
-    // Paying — driver speaks
-    { pt: "Bomba número três. Posso pagar com MB Way?", en: "Pump number three. Can I pay with MB Way?", tr: "Üç numaralı pompa. MB Way ile ödeyebilir miyim?", mainEmoji: "📱", bgLeft: "⛽", bgRight: "💳" },
-    { pt: "Só aceitam dinheiro ou também cartão?", en: "Do you only accept cash or also card?", tr: "Sadece nakit mi yoksa kart da kabul ediyor musunuz?", mainEmoji: "💵", bgLeft: "⛽", bgRight: "❓" },
-    { pt: "Pode dar-me um recibo, se faz favor?", en: "Can you give me a receipt, please?", tr: "Bana bir fiş verebilir misiniz, lütfen?", mainEmoji: "🧾", bgLeft: "⛽", bgRight: "👨‍🔧" },
-    // Attendant replies about payment
-    { pt: "Aceitamos MB Way, multibanco e numerário.", en: "We accept MB Way, multibanco, and cash.", tr: "MB Way, banka kartı ve nakit kabul ediyoruz.", mainEmoji: "👨‍🔧", bgLeft: "💳", bgRight: "📱", replyTo: "Só aceitam dinheiro ou também cartão?" },
-    { pt: "São trinta e dois euros e quarenta, obrigado.", en: "That is thirty-two euros forty, thank you.", tr: "Otuz iki euro kırk sent, teşekkürler.", mainEmoji: "🪙", bgLeft: "👨‍🔧", bgRight: "⛽", replyTo: "Bomba número três. Posso pagar com MB Way?" },
-    // Shop and amenities — driver speaks
-    { pt: "Tem loja cá dentro? Queria uma bica.", en: "Do you have a shop inside? I'd like a coffee.", tr: "İçeride market var mı? Bir espresso istiyorum.", mainEmoji: "☕", bgLeft: "⛽", bgRight: "🏪" },
-    { pt: "Onde fica a bomba de ar para os pneus?", en: "Where is the air pump for the tyres?", tr: "Lastikler için hava pompası nerede?", mainEmoji: "🔧", bgLeft: "⛽", bgRight: "❓" },
-    { pt: "Tem lavagem de carro aqui na Galp?", en: "Do you have a car wash here at the Galp?", tr: "Burada Galp'te araba yıkama var mı?", mainEmoji: "🚗", bgLeft: "⛽", bgRight: "💧" },
-    // Attendant replies about amenities
-    { pt: "A loja está aberta. Tem sandes e café.", en: "The shop is open. We have sandwiches and coffee.", tr: "Market açık. Sandviç ve kahve var.", mainEmoji: "👨‍🔧", bgLeft: "🏪", bgRight: "☕", replyTo: "Tem loja cá dentro? Queria uma bica." },
-    { pt: "A bomba de ar fica ali ao fundo, é grátis.", en: "The air pump is over there at the back, it's free.", tr: "Hava pompası ileride arkada, ücretsiz.", mainEmoji: "👨‍🔧", bgLeft: "🔧", bgRight: "✅", replyTo: "Onde fica a bomba de ar para os pneus?" },
+    // Self-service refueling — driver & family speak
+    { pt: "Vou atestar com gasolina noventa e cinco.", en: "I am going to fill up with 95 petrol.", tr: "Doksan beş oktan benzinle depoyu dolduracağım.", mainEmoji: "⛽", bgLeft: "🚗", bgRight: "🛣️" },
+    { pt: "Este carro leva gasóleo ou gasolina?", en: "Does this car take diesel or petrol?", tr: "Bu araba dizel mi yoksa benzinli mi?", mainEmoji: "❓", bgLeft: "⛽", bgRight: "🚗" },
+    { pt: "O nosso carro leva gasolina noventa e cinco.", en: "Our car takes 95 petrol.", tr: "Arabamız doksan beş oktan benzin kullanıyor.", mainEmoji: "✅", bgLeft: "⛽", bgRight: "🚗", replyTo: "Este carro leva gasóleo ou gasolina?" },
+    { pt: "Qual é o preço da gasolina hoje?", en: "What is the price of petrol today?", tr: "Bugün benzinin fiyatı ne kadar?", mainEmoji: "💰", bgLeft: "⛽", bgRight: "❓" },
+    { pt: "A gasolina está a um euro e setenta.", en: "Petrol is one euro seventy.", tr: "Benzin bir euro yetmiş sent.", mainEmoji: "💰", bgLeft: "👨‍💼", bgRight: "⛽", replyTo: "Qual é o preço da gasolina hoje?" },
+    // Paying inside & night pre-payment — driver & cashier
+    { pt: "Bom dia, venho pagar a bomba três.", en: "Good morning, I am here to pay for pump three.", tr: "Günaydın, üç numaralı pompayı ödemeye geldim.", mainEmoji: "💳", bgLeft: "⛽", bgRight: "🏪" },
+    { pt: "São trinta e dois euros, quer contribuinte?", en: "That is thirty-two euros, do you want NIF?", tr: "Otuz iki euro, faturada vergi numarası ister misiniz?", mainEmoji: "🧾", bgLeft: "👨‍💼", bgRight: "💳", replyTo: "Bom dia, venho pagar a bomba três." },
+    { pt: "Sim, queria fatura com NIF, por favor.", en: "Yes, I would like an invoice with NIF, please.", tr: "Evet, vergi numaralı fatura istiyorum, lütfen.", mainEmoji: "🧾", bgLeft: "⛽", bgRight: "💳", replyTo: "São trinta e dois euros, quer contribuinte?" },
+    { pt: "Queria vinte euros na bomba quatro.", en: "I would like twenty euros on pump four.", tr: "Dört numaralı pompaya yirmi euroluk istiyorum.", mainEmoji: "🌙", bgLeft: "⛽", bgRight: "💶" },
+    { pt: "Já desbloqueei a bomba quatro para abastecer.", en: "I unlocked pump four for you to fuel.", tr: "Yakıt almanız için dört numaralı pompayı açtım.", mainEmoji: "✅", bgLeft: "👨‍💼", bgRight: "⛽", replyTo: "Queria vinte euros na bomba quatro." },
+    { pt: "Posso pagar com MB Way ou cartão?", en: "Can I pay with MB Way or card?", tr: "MB Way veya kartla ödeyebilir miyim?", mainEmoji: "📱", bgLeft: "⛽", bgRight: "💳" },
+    { pt: "Aceitamos MB Way, multibanco e Via Verde.", en: "We accept MB Way, multibanco, and Via Verde.", tr: "MB Way, banka kartı ve Via Verde kabul ediyoruz.", mainEmoji: "👨‍💼", bgLeft: "💳", bgRight: "📱", replyTo: "Posso pagar com MB Way ou cartão?" },
+    { pt: "Tenho Cartão Continente para desconto aqui.", en: "I have a Continente card for a discount here.", tr: "Burada indirim için Continente kartım var.", mainEmoji: "🏷️", bgLeft: "💳", bgRight: "⛽" },
+    { pt: "Pode passar o cartão no leitor, por favor.", en: "Please scan the card on the reader.", tr: "Kartı okuyucudan geçirebilirsiniz, lütfen.", mainEmoji: "👨‍💼", bgLeft: "🏷️", bgRight: "✅", replyTo: "Tenho Cartão Continente para desconto aqui." },
+    // Shop and amenities — driver & cashier
+    { pt: "Queria uma água fresca e um café.", en: "I would like cold water and a coffee.", tr: "Soğuk su ve bir kahve istiyorum.", mainEmoji: "☕", bgLeft: "⛽", bgRight: "🏪" },
+    { pt: "Aqui está, são dois euros e cinquenta.", en: "Here you go, that is two euros fifty.", tr: "Buyurun, iki euro elli sent.", mainEmoji: "👨‍💼", bgLeft: "🏪", bgRight: "☕", replyTo: "Queria uma água fresca e um café." },
+    { pt: "Onde fica a máquina de ar?", en: "Where is the tyre air machine?", tr: "Lastik hava makinesi nerede?", mainEmoji: "🔧", bgLeft: "⛽", bgRight: "❓" },
+    { pt: "A máquina de ar fica ali ao fundo.", en: "The air machine is over there at the back.", tr: "Hava makinesi ileride arkada.", mainEmoji: "👨‍💼", bgLeft: "🔧", bgRight: "✅", replyTo: "Onde fica a máquina de ar?" },
+    { pt: "Queria uma ficha para a lavagem.", en: "I would like a token for the car wash.", tr: "Araba yıkama için bir jeton istiyorum.", mainEmoji: "🚗", bgLeft: "⛽", bgRight: "💧" },
+    { pt: "O carregador elétrico está a funcionar?", en: "Is the electric charger working?", tr: "Elektrikli şarj istasyonu çalışıyor mu?", mainEmoji: "🔌", bgLeft: "⚡", bgRight: "🚗" },
+    { pt: "Sim, pode pagar lá com cartão bancário.", en: "Yes, you can pay there by bank card.", tr: "Evet, orada banka kartıyla ödeyebilirsiniz.", mainEmoji: "👨‍💼", bgLeft: "⚡", bgRight: "✅", replyTo: "O carregador elétrico está a funcionar?" },
     // Directions and goodbye
-    { pt: "Pode dizer-me como chegar à A1?", en: "Can you tell me how to get to the A1?", tr: "A1 otoyoluna nasıl gideceğimi söyleyebilir misiniz?", mainEmoji: "🛣️", bgLeft: "⛽", bgRight: "🗺️" },
-    { pt: "Siga em frente e entre na autoestrada ali à direita.", en: "Go straight ahead and enter the motorway on the right.", tr: "Düz devam edin ve şuradan sağa dönüp otoyola girin.", mainEmoji: "👨‍🔧", bgLeft: "🛣️", bgRight: "➡️", replyTo: "Pode dizer-me como chegar à A1?" },
-    { pt: "Obrigado! Boa viagem.", en: "Thank you! Safe travels.", tr: "Teşekkürler! İyi yolculuklar.", mainEmoji: "👋", bgLeft: "⛽", bgRight: "🚗" },
-    { pt: "De nada! Bom regresso.", en: "You're welcome! Safe journey back.", tr: "Rica ederim! İyi dönüşler.", mainEmoji: "👨‍🔧", bgLeft: "⛽", bgRight: "👋", replyTo: "Obrigado! Boa viagem." },
+    { pt: "A saída para a A1 fica perto?", en: "Is the exit for the A1 nearby?", tr: "A1 otoyol çıkışı yakında mı?", mainEmoji: "🛣️", bgLeft: "⛽", bgRight: "🗺️" },
+    { pt: "Siga em frente e vire à direita.", en: "Go straight ahead and turn right.", tr: "Düz devam edin ve sağa dönün.", mainEmoji: "👨‍💼", bgLeft: "🛣️", bgRight: "➡️", replyTo: "A saída para a A1 fica perto?" },
+    { pt: "Muito obrigado e bom trabalho!", en: "Thank you very much and have a good shift!", tr: "Çok teşekkürler, iyi çalışmalar!", mainEmoji: "👋", bgLeft: "⛽", bgRight: "🚗" },
+    { pt: "De nada, tenha uma boa viagem!", en: "You're welcome, have a safe trip!", tr: "Rica ederim, iyi yolculuklar!", mainEmoji: "👨‍💼", bgLeft: "⛽", bgRight: "👋", replyTo: "Muito obrigado e bom trabalho!" },
   ],
 
   traffic: [
