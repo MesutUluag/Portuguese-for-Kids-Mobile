@@ -201,7 +201,7 @@ export function Game2({
                     pressed && !correctPt && styles.pressed,
                   ]}
                 >
-                  <WordImage en={opt.en} emoji={opt.emoji} size={80} />
+                  <WordImage en={opt.en} emoji={opt.emoji} category={opt.category} size={80} />
                 </Pressable>
               );
             })}

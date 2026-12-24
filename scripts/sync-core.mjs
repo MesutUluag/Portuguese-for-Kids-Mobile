@@ -46,6 +46,7 @@ const DIRECT_COPIES = [
   ['src/data/prepGroups.ts', 'src/core/data/prepGroups.ts'],
   ['src/data/storyData.ts', 'src/core/data/storyData.ts'],
   ['src/utils/crosswordGenerator.ts', 'src/core/utils/crosswordGenerator.ts'],
+  ['src/utils/wikiImagePolicy.ts', 'src/core/utils/wikiImagePolicy.ts'],
   ['src/story/sceneTheme.ts', 'src/core/story/sceneTheme.ts'],
 ];
 

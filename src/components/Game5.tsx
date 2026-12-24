@@ -62,10 +62,11 @@ export function Game5({
   const [scrambled, setScrambled] = useState<string[]>(() => scrambleWord(target));
   const [input, setInput] = useState<string[]>([]);
   const [hidden, setHidden] = useState<boolean[]>(() => Array(target.pt.length).fill(false));
-  const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
+  const [feedback, setFeedback] = useState<'correct' | 'wrong' | 'revealed' | null>(null);
   const [shakeKey, setShakeKey] = useState(0);
 
   const hadResetRef = useRef(false);
+  const revealedHistoryIndicesRef = useRef<Set<number>>(new Set());
   const cancelAdvanceRef = useRef<(() => void) | null>(null);
   const wrongTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const langRef = useRef(language);
@@ -152,14 +153,34 @@ export function Game5({
   };
 
   const handleReset = useCallback(() => {
+    if (feedback === 'correct' || feedback === 'revealed') return;
+    if (wrongTimerRef.current) {
+      clearTimeout(wrongTimerRef.current);
+      wrongTimerRef.current = null;
+    }
     hadResetRef.current = true;
     setInput([]);
     setHidden(Array(scrambled.length).fill(false));
     setFeedback(null);
-  }, [scrambled.length]);
+  }, [feedback, scrambled.length]);
+
+  const handleSolve = () => {
+    if (feedback === 'correct' || feedback === 'revealed') return;
+    cancelAdvanceRef.current?.();
+    cancelAdvanceRef.current = null;
+    if (wrongTimerRef.current) {
+      clearTimeout(wrongTimerRef.current);
+      wrongTimerRef.current = null;
+    }
+    revealedHistoryIndicesRef.current.add(historyIdx);
+    setInput(target.pt.split(''));
+    setHidden(Array(scrambled.length).fill(false));
+    setFeedback('revealed');
+    speakText(target.pt, { language });
+  };
 
   const handleLetter = (idx: number, char: string) => {
-    if (hidden[idx] || feedback === 'correct') return;
+    if (hidden[idx] || feedback === 'correct' || feedback === 'revealed') return;
 
     const newInput = [...input, char];
     const newHidden = [...hidden];
@@ -170,8 +191,10 @@ export function Game5({
     if (newInput.length === target.pt.length) {
       if (newInput.join('') === target.pt) {
         setFeedback('correct');
-        const points = scoreGame5(target.pt.length, hadResetRef.current);
-        onScore?.(points);
+        if (!revealedHistoryIndicesRef.current.has(historyIdx)) {
+          const points = scoreGame5(target.pt.length, hadResetRef.current);
+          onScore?.(points);
+        }
 
         cancelAdvanceRef.current?.();
         cancelAdvanceRef.current = speakAndSchedule(target.pt, {
@@ -189,6 +212,7 @@ export function Game5({
 
         if (wrongTimerRef.current) clearTimeout(wrongTimerRef.current);
         wrongTimerRef.current = setTimeout(() => {
+          wrongTimerRef.current = null;
           setInput([]);
           setHidden(Array(scrambled.length).fill(false));
           setFeedback(null);
@@ -196,6 +220,9 @@ export function Game5({
       }
     }
   };
+
+  const isRevealed = feedback === 'revealed';
+  const isRoundDone = feedback === 'correct' || isRevealed;
 
   const remaining = Math.max(0, target.pt.length - input.length);
   const slots =
@@ -229,9 +256,27 @@ export function Game5({
       </View>
 
       <View style={styles.imageStage}>
+        <Pressable
+          disabled={isRoundDone}
+          onPress={handleSolve}
+          accessibilityRole="button"
+          accessibilityLabel={isTr ? 'Çözüm' : 'Solve'}
+          accessibilityState={{ disabled: isRoundDone }}
+          hitSlop={{ top: 12, bottom: 12, left: 10, right: 10 }}
+          style={({ pressed }) => [
+            styles.solveBtn,
+            isRoundDone && styles.navBtnDisabled,
+            pressed && !isRoundDone && styles.pressed,
+          ]}
+        >
+          <Text style={styles.solveBtnText} maxFontSizeMultiplier={1.15}>
+            👁️ {isTr ? 'Çözüm' : 'Solve'}
+          </Text>
+        </Pressable>
         <WordImage
           en={target.en}
           emoji={target.emoji}
+          category={target.category}
           size={120}
           onPress={() => speakText(target.pt, { language })}
           accessibilityLabel={isTr ? `${target.tr} kelimesini dinle` : `Listen to ${target.en}`}
@@ -239,16 +284,19 @@ export function Game5({
       </View>
 
       <View
+        accessibilityLiveRegion="polite"
         style={[
           styles.slotsBanner,
           feedback === 'correct' && styles.slotsCorrect,
           feedback === 'wrong' && styles.slotsWrong,
+          isRevealed && styles.slotsRevealed,
         ]}
       >
         <Text
           style={[
             styles.slotsText,
             (feedback === 'correct' || feedback === 'wrong') && styles.slotsTextLight,
+            isRevealed && styles.slotsTextRevealed,
           ]}
           numberOfLines={1}
           adjustsFontSizeToFit
@@ -266,20 +314,22 @@ export function Game5({
       <View style={[styles.tilesPool, { gap: tileGap }]}>
         {scrambled.map((char, idx) => {
           const isHidden = Boolean(hidden[idx]);
+          const tileDisabled = isHidden || isRoundDone;
           return (
             <Pressable
               key={idx}
-              disabled={isHidden || feedback === 'correct'}
+              disabled={tileDisabled}
               onPress={() => handleLetter(idx, char)}
               accessibilityRole="button"
               accessibilityLabel={char}
-              accessibilityState={{ disabled: isHidden || feedback === 'correct' }}
+              accessibilityState={{ disabled: tileDisabled }}
               hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
               style={({ pressed }) => [
                 styles.tileBtn,
                 { width: tileWidth, height: tileHeight },
                 isHidden && styles.tileHidden,
-                pressed && !isHidden && feedback !== 'correct' && styles.pressed,
+                isRevealed && !isHidden && styles.tileDisabled,
+                pressed && !tileDisabled && styles.pressed,
               ]}
             >
               <Text
@@ -310,10 +360,16 @@ export function Game5({
         </Pressable>
 
         <Pressable
+          disabled={isRoundDone}
           onPress={handleReset}
           accessibilityRole="button"
           accessibilityLabel={isTr ? 'Sıfırla' : 'Reset'}
-          style={({ pressed }) => [styles.resetBtn, pressed && styles.pressed]}
+          accessibilityState={{ disabled: isRoundDone }}
+          style={({ pressed }) => [
+            styles.resetBtn,
+            isRoundDone && styles.navBtnDisabled,
+            pressed && !isRoundDone && styles.pressed,
+          ]}
         >
           <Text style={styles.resetText} maxFontSizeMultiplier={1.2}>
             🔄 {isTr ? 'Sıfırla' : 'Reset'}
@@ -356,8 +412,26 @@ const styles = StyleSheet.create({
     color: colors.orange,
   },
   imageStage: {
+    position: 'relative',
     alignItems: 'center',
     paddingVertical: spacing.xs,
+  },
+  solveBtn: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    zIndex: 2,
+    backgroundColor: '#e0f2fe',
+    borderWidth: 1.5,
+    borderColor: '#7dd3fc',
+    borderRadius: radii.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  solveBtnText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: colors.skyDark,
   },
   slotsBanner: {
     minHeight: 52,
@@ -378,6 +452,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.red,
     borderColor: '#dc2626',
   },
+  slotsRevealed: {
+    backgroundColor: '#e0f2fe',
+    borderColor: colors.sky,
+  },
   slotsText: {
     fontSize: 26,
     fontWeight: '900',
@@ -387,6 +465,9 @@ const styles = StyleSheet.create({
   },
   slotsTextLight: {
     color: colors.white,
+  },
+  slotsTextRevealed: {
+    color: '#0c4a6e',
   },
   hintText: {
     fontSize: 15,
@@ -411,6 +492,9 @@ const styles = StyleSheet.create({
   },
   tileHidden: {
     opacity: 0,
+  },
+  tileDisabled: {
+    opacity: 0.4,
   },
   tileText: {
     fontSize: 22,

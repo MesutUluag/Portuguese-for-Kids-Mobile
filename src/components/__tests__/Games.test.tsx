@@ -140,9 +140,10 @@ describe('Phase 3 Games (web parity)', () => {
     expect(mockCancelSpeech).toHaveBeenCalled();
   });
 
-  it('Game5 renders Unscramble Word with Prev/Reset/Next (no Hint) and auto-speaks', async () => {
+  it('Game5 renders Unscramble Word with Prev/Reset/Next and Solve button, auto-speaking on load', async () => {
     const view = await render(<Game5 language="en" score={15} />);
     expect(screen.getByText('🧩 Unscramble Word')).toBeTruthy();
+    expect(screen.getByLabelText('Solve')).toBeTruthy();
     expect(mockSpeakText).toHaveBeenCalledTimes(1);
 
     await fireEvent.press(screen.getByLabelText('Next word'));
@@ -152,6 +153,45 @@ describe('Phase 3 Games (web parity)', () => {
     await fireEvent.press(screen.getByLabelText('Reset'));
 
     await view.unmount();
+    expect(mockCancelSpeech).toHaveBeenCalled();
+  });
+
+  it('Game5 Solve reveals full word, speaks pt-PT, awards 0 pts (including after Prev/Next), and supports Turkish', async () => {
+    const onScore = jest.fn();
+    const view = await render(<Game5 language="en" score={15} onScore={onScore} />);
+    const firstTarget = mockSpeakText.mock.calls[0]?.[0] as string;
+
+    await fireEvent.press(screen.getByLabelText('Solve'));
+
+    expect(screen.getByText(firstTarget.split('').join(' '))).toBeTruthy();
+    expect(mockSpeakText).toHaveBeenCalledTimes(2);
+    expect(mockSpeakText).toHaveBeenLastCalledWith(firstTarget, { language: 'en' });
+    expect(onScore).not.toHaveBeenCalled();
+
+    // Navigating Next -> Previous and completing the revealed word still awards 0 pts
+    await fireEvent.press(screen.getByLabelText('Next word'));
+    await fireEvent.press(screen.getByLabelText('Previous word'));
+    for (const ch of firstTarget) {
+      const activeTile = screen
+        .getAllByLabelText(ch)
+        .find((node) => !node.props.accessibilityState?.disabled);
+      if (activeTile) {
+        await fireEvent.press(activeTile);
+      }
+    }
+    expect(onScore).not.toHaveBeenCalled();
+    await view.unmount();
+
+    // Turkish label check
+    mockSpeakText.mockClear();
+    const trView = await render(<Game5 language="tr" score={0} onScore={onScore} />);
+    const trTarget = mockSpeakText.mock.calls[0]?.[0] as string;
+    await fireEvent.press(screen.getByLabelText('Çözüm'));
+    expect(screen.getByText(trTarget.split('').join(' '))).toBeTruthy();
+    expect(mockSpeakText).toHaveBeenLastCalledWith(trTarget, { language: 'tr' });
+    expect(onScore).not.toHaveBeenCalled();
+
+    await trView.unmount();
     expect(mockCancelSpeech).toHaveBeenCalled();
   });
 

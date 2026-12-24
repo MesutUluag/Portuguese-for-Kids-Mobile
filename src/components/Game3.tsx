@@ -119,7 +119,7 @@ function MemoryTile({
           backStyle,
         ]}
       >
-        <WordImage en={item.en} emoji={item.emoji} size={64} />
+        <WordImage en={item.en} emoji={item.emoji} category={item.category} size={64} />
       </Animated.View>
     </Pressable>
   );

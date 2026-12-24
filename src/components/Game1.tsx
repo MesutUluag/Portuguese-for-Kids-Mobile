@@ -174,6 +174,7 @@ export function Game1({
         <WordImage
           en={round.target.en}
           emoji={round.target.emoji}
+          category={round.target.category}
           size={120}
           onPress={() => speakText(round.target.pt, { language })}
           accessibilityLabel={

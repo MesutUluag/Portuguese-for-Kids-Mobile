@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
+import { resolveWikiArticle } from '@/core/utils/wikiImagePolicy';
 import { getJSON, setJSON, STORAGE_KEYS } from '@/utils/storage';
 
 const FETCHED_NO_IMAGE = '__NO_IMAGE__';
@@ -11,223 +12,6 @@ const memoryCache: Record<string, string> = {};
 let diskHydrated = false;
 let diskHydrationPromise: Promise<void> | null = null;
 let diskPersistTimer: ReturnType<typeof setTimeout> | null = null;
-
-/**
- * Maps Word.en values to unambiguous Wikipedia article titles so child learners
- * see clear illustrations (matching web `Portugese-for-Kids/src/utils/useWikiImage.ts`).
- */
-const WIKI_ARTICLE: Record<string, string> = {
-  'to be': 'Person',
-  'to be (state)': 'Person',
-  'to have': 'Gift',
-  'to go': 'Walking',
-  'to come': 'Walking',
-  'to do / make': 'Cooking',
-  'to speak / talk': 'Microphone',
-  'to say / tell': 'Microphone',
-  'to eat': 'Pizza',
-  'to drink': 'Drinking_straw',
-  'to sleep': 'Sleep',
-  'to wake up': 'Alarm_clock',
-  'to see / watch': 'Human_eye',
-  'to hear / listen': 'Ear',
-  'to read': 'Library',
-  'to write': 'Ballpoint_pen',
-  'to study': 'Classroom',
-  'to work': 'Desk_job',
-  'to play': 'Playground',
-  'to run': 'Running',
-  'to walk': 'Walking',
-  'to swim': 'Swimming',
-  'to sing': 'Singing',
-  'to dance': 'Dancing',
-  'to draw': 'Crayon',
-  'to buy': 'Shopping',
-  'to give': 'Gift',
-  'to help': 'Volunteering',
-  'to like': 'Hugging',
-  'to want': 'Birthday_cake',
-  'can / to be able to': 'Arm_wrestling',
-  'to know': 'Student',
-  'to open': 'Door',
-  'to close': 'Door',
-  'to start': 'Starting_blocks',
-  'to finish': 'Gold_medal',
-  'to arrive': 'Bus_station',
-  'to leave': 'Luggage',
-  'to enter': 'Door',
-  'to sit': 'Chair',
-  'to ask': 'Conversation',
-  'to answer': 'Conversation',
-  'to think': 'Brain',
-  'to bring': 'Backpack',
-  'to stay': 'Camping',
-  'to return': 'Home',
-  father: 'Father',
-  mother: 'Mother',
-  son: 'Boy',
-  daughter: 'Girl',
-  brother: 'Boy',
-  sister: 'Girl',
-  grandfather: 'Old_age',
-  grandmother: 'Senescence',
-  uncle: 'Grandparent',
-  aunt: 'Grandparent',
-  'cousin (m)': 'Grandparent',
-  'cousin (f)': 'Grandparent',
-  baby: 'Infant',
-  family: 'Nuclear_family',
-  'friend (m)': 'Friendship',
-  'friend (f)': 'Friendship',
-  dog: 'Dog',
-  cat: 'Cat',
-  fish: 'Fish',
-  bird: 'Bird',
-  rabbit: 'Domestic_rabbit',
-  horse: 'Domestic_horse',
-  cow: 'Cattle',
-  pig: 'Domestic_pig',
-  sheep: 'Sheep',
-  chicken: 'Chicken',
-  duck: 'Duck',
-  lion: 'Lion',
-  elephant: 'African_elephant',
-  giraffe: 'Giraffe',
-  monkey: 'Barbary_macaque',
-  bear: 'Brown_bear',
-  frog: 'Common_frog',
-  turtle: 'Green_sea_turtle',
-  water: 'Tap_water',
-  milk: 'Milk',
-  juice: 'Juice',
-  bread: 'Bread',
-  rice: 'Cooked_rice',
-  soup: 'Soup',
-  meat: 'Meat',
-  fruit: 'Fruit',
-  apple: 'Apple',
-  banana: 'Banana',
-  orange: 'Orange_(fruit)',
-  carrot: 'Carrot',
-  potato: 'Potato',
-  egg: 'Egg_(food)',
-  cheese: 'Cheese',
-  cake: 'Cake',
-  coffee: 'Coffee',
-  lunch: 'School_lunch',
-  dinner: 'Dinner',
-  breakfast: 'Breakfast',
-  red: 'Tomato',
-  blue: 'Blue_jay',
-  green: 'Leaf',
-  yellow: 'Banana',
-  white: 'White_(color)',
-  black: 'Black_cat',
-  pink: 'Flamingo',
-  'orange (colour)': 'Pumpkin',
-  purple: 'Lavender',
-  head: 'Human_face',
-  eye: 'Human_eye',
-  nose: 'Nose',
-  mouth: 'Mouth',
-  ear: 'Ear',
-  hand: 'Hand',
-  foot: 'Human_foot',
-  arm: 'Human_arm',
-  leg: 'Human_leg',
-  hair: 'Human_hair',
-  'house / home': 'House',
-  door: 'Door',
-  window: 'Window',
-  bed: 'Bed',
-  table: 'Dining_table',
-  chair: 'Chair',
-  kitchen: 'Kitchen',
-  bedroom: 'Bedroom',
-  bathroom: 'Bathroom',
-  garden: 'Garden',
-  school: 'Primary_school',
-  library: 'Library',
-  'teacher (m)': 'Teacher',
-  'teacher (f)': 'Teacher',
-  'student (m)': 'Student',
-  'student (f)': 'Student',
-  book: 'Book',
-  notebook: 'Spiral_notebook',
-  pencil: 'Pencil',
-  pen: 'Pen',
-  backpack: 'Backpack',
-  'city / town': 'City',
-  street: 'Street',
-  park: 'Park',
-  beach: 'Beach',
-  supermarket: 'Supermarket',
-  hospital: 'Hospital',
-  restaurant: 'Restaurant',
-  'shop / store': 'Retail',
-  car: 'Car',
-  bus: 'Bus',
-  train: 'Train',
-  aeroplane: 'Airplane',
-  bicycle: 'Bicycle',
-  boat: 'Boat',
-  'big / large': 'Elephant',
-  'small / little': 'Mouse',
-  'beautiful / pretty': 'Butterfly',
-  ugly: 'Warthog',
-  good: 'Laughing',
-  bad: 'Crying',
-  new: 'Incandescent_light_bulb',
-  old: 'Wrinkle',
-  'fast / quick': 'Cheetah',
-  slow: 'Sloth',
-  'hot / warm': 'Fire',
-  cold: 'Ice',
-  happy: 'Laughing',
-  sad: 'Crying',
-  tired: 'Yawn',
-  hungry: 'Fasting',
-  thirsty: 'Drinking_water',
-  sick: 'Common_cold',
-  healthy: 'Physical_exercise',
-  tall: 'Giraffe',
-  short: 'Miniature_Dachshund',
-  easy: 'Puzzle',
-  difficult: "Rubik's_cube",
-  today: 'Calendar',
-  tomorrow: 'Calendar',
-  yesterday: 'Calendar',
-  morning: 'Morning',
-  afternoon: 'Afternoon',
-  'night / evening': 'Night_sky',
-  day: 'Calendar',
-  week: 'Calendar',
-  month: 'Calendar',
-  year: 'Year',
-  'hour / time': 'Clock',
-  sun: 'Sun',
-  rain: 'Rain',
-  snow: 'Snow',
-  wind: 'Wind',
-  cloud: 'Cumulus_cloud',
-  weather: 'Weather',
-  hello: 'Wave_(gesture)',
-  goodbye: 'Wave_(gesture)',
-  'thank you (m)': 'Handshake',
-  'thank you (f)': 'Handshake',
-  please: 'Namaste',
-  'sorry / excuse me': 'Namaste',
-  yes: 'Thumbs_up',
-  no: 'Stop_sign',
-  'okay / alright': 'Thumbs_up',
-  'excuse me': 'Namaste',
-};
-
-function wikiArticleForTerm(en: string): string {
-  const mapped = WIKI_ARTICLE[en];
-  if (mapped) return mapped;
-  return en.split(/[\s/]/)[0] ?? en;
-}
 
 function isStringRecord(val: unknown): val is Record<string, string> {
   if (typeof val !== 'object' || val === null || Array.isArray(val)) return false;
@@ -247,7 +31,8 @@ async function ensureDiskCacheHydrated(): Promise<void> {
     );
     if (stored) {
       for (const [k, v] of Object.entries(stored)) {
-        if (!(k in memoryCache)) {
+        // Evict previously persisted entries for abstract/blocked terms (e.g. "quickly / fast")
+        if (!(k in memoryCache) && resolveWikiArticle(k) !== null) {
           memoryCache[k] = v;
         }
       }
@@ -264,7 +49,7 @@ function schedulePersistCache(): void {
   diskPersistTimer = setTimeout(() => {
     diskPersistTimer = null;
     const entries = Object.entries(memoryCache).filter(
-      ([, v]) => v !== FETCHED_NO_IMAGE,
+      ([k, v]) => v !== FETCHED_NO_IMAGE && resolveWikiArticle(k) !== null,
     );
     const trimmed =
       entries.length > MAX_PERSISTED_CACHE_ENTRIES
@@ -274,18 +59,33 @@ function schedulePersistCache(): void {
   }, 1500);
 }
 
+/** Test-only helper to reset module-level memory and hydration state between tests. */
+export function __resetWikiImageCacheForTests(): void {
+  for (const key of Object.keys(memoryCache)) {
+    delete memoryCache[key];
+  }
+  diskHydrated = false;
+  diskHydrationPromise = null;
+  if (diskPersistTimer) {
+    clearTimeout(diskPersistTimer);
+    diskPersistTimer = null;
+  }
+}
+
 /**
  * Resolves a child-friendly Wikipedia thumbnail URL for an English vocabulary term,
- * backed by in-memory + AsyncStorage URL caching. Returns null while loading or offline.
+ * backed by in-memory + AsyncStorage URL caching. Skips abstract categories and
+ * blocked terms (via shared `wikiImagePolicy`) so cards fall back to their curated emoji.
  */
-export function useWikiImage(term: string): string | null {
+export function useWikiImage(term: string, category?: string): string | null {
+  const keyword = resolveWikiArticle(term, category);
   const [resolved, setResolved] = useState<{ term: string; url: string | null }>({
     term: '',
     url: null,
   });
 
   useEffect(() => {
-    if (!term) return undefined;
+    if (!keyword) return undefined;
 
     let cancelled = false;
 
@@ -302,7 +102,6 @@ export function useWikiImage(term: string): string | null {
         return;
       }
 
-      const keyword = wikiArticleForTerm(term);
       const headers: Record<string, string> = {
         Accept: 'application/json',
         'Api-User-Agent': WIKI_USER_AGENT,
@@ -352,9 +151,9 @@ export function useWikiImage(term: string): string | null {
     return () => {
       cancelled = true;
     };
-  }, [term]);
+  }, [term, keyword]);
 
-  if (!term) return null;
+  if (!keyword) return null;
   if (term in memoryCache) {
     const val = memoryCache[term];
     return !val || val === FETCHED_NO_IMAGE ? null : val;

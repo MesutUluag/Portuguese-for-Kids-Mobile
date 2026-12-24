@@ -870,7 +870,7 @@ export function Game6({
     });
   }, [pickNextWord]);
 
-  const wikiUrl = useWikiImage(roundState.target.en);
+  const wikiUrl = useWikiImage(roundState.target.en, roundState.target.category);
   const skImage = useSkiaWikiImage(wikiUrl, handleImageError);
 
   const clearTimers = useCallback(() => {

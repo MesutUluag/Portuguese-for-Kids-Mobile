@@ -14,6 +14,7 @@ import { useWikiImage, WIKI_USER_AGENT } from '@/utils/useWikiImage';
 export interface WordImageProps {
   en: string;
   emoji: string;
+  category?: string;
   size?: number;
   onPress?: () => void;
   accessibilityLabel?: string;
@@ -27,12 +28,13 @@ export interface WordImageProps {
 export function WordImage({
   en,
   emoji,
+  category,
   size = 100,
   onPress,
   accessibilityLabel,
   style,
 }: WordImageProps): React.ReactElement {
-  const imgUrl = useWikiImage(en);
+  const imgUrl = useWikiImage(en, category);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const frameDimension = Math.max(size, touchTargets.min);
   const showPhoto = Boolean(imgUrl) && failedUrl !== imgUrl;

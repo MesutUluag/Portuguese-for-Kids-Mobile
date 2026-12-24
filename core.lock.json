@@ -14,7 +14,8 @@
     "src/data/words.ts": "0c2c2971ae2674ab57906316855e124412bcfe1bb1e2f62ec0022c2f29d353c1",
     "src/story/sceneTheme.ts": "fcca2108cf162ca7d99605d9f537a5eac7a401c144fde6455ba29ea09f536feb",
     "src/utils/ai.ts": "b4279f8fdcc8653847b5116cfb990c64dec3532afbcffe4472f99518b7657b8f",
-    "src/utils/crosswordGenerator.ts": "4f81c743fc0e99e8f20aa50926508d589e90948ded70de0e41ef8729e60212c4"
+    "src/utils/crosswordGenerator.ts": "4f81c743fc0e99e8f20aa50926508d589e90948ded70de0e41ef8729e60212c4",
+    "src/utils/wikiImagePolicy.ts": "5d881af7c868e6a25eb4b38a1ebbb13b99c48c39b0dd6b21ccb3effaa5e03a6a"
   },
   "outputs": {
     "src/core/data/adverbData.ts": "98f053f7df0a37886edb2a5b98064fdb4e8cb576a5af7b4a101216f72ab3faec",
@@ -27,6 +28,7 @@
     "src/core/data/words.ts": "e58d7fb32444a6e0346788498dc7d0e7616f4ee0836c2be40d876736a26005b9",
     "src/core/story/sceneTheme.ts": "85b54e1153e6631f8d0e69bfea03e58ef68c4599ab36a02a1c8ea3db615253d6",
     "src/core/utils/crosswordGenerator.ts": "8662df0047b81b39085333a24115cba4b80d663c4c32ba76a01701e9fbc39167",
+    "src/core/utils/wikiImagePolicy.ts": "94ce98f72b3773b7ccee3ddf4da675ee21ad400cc9d4aef4cef42a26b6515981",
     "src/data/marketItems.mobile.ts": "48ae6823c930370aacfa8461af36792d464e5233cdf55e2ab26d4588ebac3644"
   }
 }

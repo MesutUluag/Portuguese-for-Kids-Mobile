@@ -117,8 +117,15 @@ describe('StoryMode component', () => {
     );
 
     expect(await findByText('Bom dia, professora!')).toBeTruthy();
-    expect(getByTestId('story-translation-text').props.children).toBe('Good morning, teacher!');
+    // Translation shows dashed placeholder initially so the learner guesses first
+    expect(getByTestId('story-translation-text').props.children).toBe('------');
     expect(getByTestId('story-page-indicator').props.children).toBe('Página 1');
+
+    // Tapping the eye button reveals and hides the translation
+    await fireEvent.press(getByTestId('story-toggle-translation-btn'));
+    expect(getByTestId('story-translation-text').props.children).toBe('Good morning, teacher!');
+    await fireEvent.press(getByTestId('story-toggle-translation-btn'));
+    expect(getByTestId('story-translation-text').props.children).toBe('------');
 
     await fireEvent.press(getByTestId('story-listen-btn'));
     expect(onSpeechListen).toHaveBeenCalledTimes(1);
@@ -146,9 +153,14 @@ describe('StoryMode component', () => {
     const { getByTestId, findByText } = await render(<StoryMode language="en" />);
     expect(await findByText('Bom dia, professora!')).toBeTruthy();
 
+    await fireEvent.press(getByTestId('story-toggle-translation-btn'));
+    expect(getByTestId('story-translation-text').props.children).toBe('Good morning, teacher!');
+
     await fireEvent.press(getByTestId('story-next-btn'));
     expect(await findByText('Vamos abrir o caderno.')).toBeTruthy();
     expect(getByTestId('story-page-indicator').props.children).toBe('Página 2');
+    // Navigating to a new page resets translation back to hidden placeholder
+    expect(getByTestId('story-translation-text').props.children).toBe('------');
 
     await fireEvent.press(getByTestId('story-prev-btn'));
     expect(await findByText('Bom dia, professora!')).toBeTruthy();
@@ -184,17 +196,21 @@ describe('StoryMode component', () => {
       source: 'backend',
     });
 
-    const { findByText } = await render(<StoryMode language="tr" />);
+    const { getByTestId, findByText } = await render(<StoryMode language="tr" />);
 
     expect(await findByText('Claro, qual é a tua dúvida?')).toBeTruthy();
+    expect(getByTestId('story-translation-text').props.children).toBe('------');
+    await fireEvent.press(getByTestId('story-toggle-translation-btn'));
     expect(await findByText('Tabii ki, sormak istediğin ne?')).toBeTruthy();
     expect(mockedTranslateToTurkish).not.toHaveBeenCalled();
   });
 
   it('falls back to translateToTurkish when language is tr and page.tr is missing', async () => {
-    const { findByText, unmount } = await render(<StoryMode language="tr" />);
+    const { getByTestId, findByText, unmount } = await render(<StoryMode language="tr" />);
 
     expect(await findByText('Bom dia, professora!')).toBeTruthy();
+    expect(getByTestId('story-translation-text').props.children).toBe('------');
+    await fireEvent.press(getByTestId('story-toggle-translation-btn'));
     expect(await findByText('Günaydın öğretmenim!')).toBeTruthy();
     expect(mockedTranslateToTurkish).toHaveBeenCalledWith('Good morning, teacher!');
 

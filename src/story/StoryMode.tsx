@@ -13,6 +13,8 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Eye,
+  EyeOff,
   Gauge,
   Volume2,
   X,
@@ -93,6 +95,7 @@ export function StoryMode({
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [pageKey, setPageKey] = useState(0);
+  const [revealedPageKey, setRevealedPageKey] = useState<number | null>(null);
   const [trTranslation, setTrTranslation] = useState<{
     sourceEn: string;
     text: string;
@@ -479,6 +482,7 @@ export function StoryMode({
   };
 
   const page = history[index];
+  const showTranslation = revealedPageKey === pageKey && pageKey > 0;
   const prompt = page ? buildStoryImagePrompt(page, context) : '';
   const cachedImageUrl = prompt ? imageCache.get(prompt) : undefined;
   const nativeTrText = page?.tr?.trim() ?? '';
@@ -652,6 +656,36 @@ export function StoryMode({
         >
           <Gauge size={21} strokeWidth={2.2} color={colors.white} />
         </Pressable>
+
+        <Pressable
+          testID="story-toggle-translation-btn"
+          accessibilityRole="button"
+          accessibilityLabel={
+            showTranslation
+              ? isTr
+                ? 'Çeviriyi gizle'
+                : 'Hide translation'
+              : isTr
+                ? 'Çeviriyi göster'
+                : 'Show translation'
+          }
+          accessibilityState={{ expanded: showTranslation, disabled: !page || loading }}
+          hitSlop={6}
+          disabled={!page || loading}
+          onPress={() => setRevealedPageKey((prev) => (prev === pageKey ? null : pageKey))}
+          style={({ pressed }) => [
+            styles.audioBtn,
+            styles.audioBtnTranslate,
+            (!page || loading) && styles.btnDisabled,
+            pressed && styles.pressed,
+          ]}
+        >
+          {showTranslation ? (
+            <EyeOff size={21} strokeWidth={2.2} color={colors.white} />
+          ) : (
+            <Eye size={21} strokeWidth={2.2} color={colors.white} />
+          )}
+        </Pressable>
       </View>
 
       {/* Story Sentence + Translation */}
@@ -667,17 +701,43 @@ export function StoryMode({
               : '🤖 Generating story...'
             : (page?.pt ?? '…')}
         </Text>
-        <Text
-          testID="story-translation-text"
-          style={styles.translationText}
-          maxFontSizeMultiplier={1.3}
-        >
-          {loading
-            ? ''
-            : isTr
+        {loading ? (
+          <Text
+            testID="story-translation-text"
+            style={styles.translationText}
+            maxFontSizeMultiplier={1.3}
+          >
+            {''}
+          </Text>
+        ) : !showTranslation && page ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={isTr ? 'Çeviriyi göster' : 'Show translation'}
+            hitSlop={8}
+            onPress={() => setRevealedPageKey(pageKey)}
+            style={({ pressed }) => [pressed && styles.pressed]}
+          >
+            <Text
+              testID="story-translation-text"
+              accessibilityLiveRegion="polite"
+              style={styles.translationPlaceholder}
+              maxFontSizeMultiplier={1.3}
+            >
+              ------
+            </Text>
+          </Pressable>
+        ) : (
+          <Text
+            testID="story-translation-text"
+            accessibilityLiveRegion="polite"
+            style={styles.translationText}
+            maxFontSizeMultiplier={1.3}
+          >
+            {isTr
               ? displayedTrText || (page ? '🔄 …' : '')
               : (page?.en ?? '')}
-        </Text>
+          </Text>
+        )}
       </View>
 
       {/* Prev / Page / Next Controls */}
@@ -872,6 +932,9 @@ const styles = StyleSheet.create({
   audioBtnSlow: {
     backgroundColor: colors.sky,
   },
+  audioBtnTranslate: {
+    backgroundColor: colors.green,
+  },
   textBlock: {
     minHeight: 74,
     justifyContent: 'center',
@@ -892,6 +955,14 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 18,
+  },
+  translationPlaceholder: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#94a3b8',
+    letterSpacing: 4,
+    textAlign: 'center',
+    lineHeight: 20,
   },
   navRow: {
     flexDirection: 'row',
