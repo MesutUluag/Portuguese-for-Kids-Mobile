@@ -41,12 +41,9 @@ yarn-error.*
 *.tsbuildinfo
 .tsc-core/
 
-# generated native folders & local build artifacts
+# generated native folders
 /ios
 /android
-*.aab
-*.apk
-*.ipa
 
 # IDE
 .idea/
