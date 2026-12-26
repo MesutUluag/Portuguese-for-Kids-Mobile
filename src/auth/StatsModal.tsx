@@ -59,6 +59,7 @@ const MODE_META: Record<
 > = {
   cards: { label: 'Flashcards', labelTr: 'Kartlar', emoji: '📇' },
   story: { label: 'Story Mode', labelTr: 'Hikaye', emoji: '📖' },
+  game9: { label: 'Quiz', labelTr: 'Quiz', emoji: '📝' },
   game8: { label: 'Crossword', labelTr: 'Bulmaca', emoji: '🧩' },
   game1: { label: 'Picture Match', labelTr: 'Resim Oyunu', emoji: '🖼️' },
   game2: { label: 'Listen & Find', labelTr: 'Dinle & Bul', emoji: '🎧' },

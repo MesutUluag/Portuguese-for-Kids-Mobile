@@ -3,6 +3,7 @@ import { isTelemetryOutbox } from '@/auth/telemetryHelpers';
 import {
   clearAppStorage,
   getJSON,
+  quizSeenKey,
   removeKey,
   setJSON,
   STORAGE_KEYS,
@@ -40,6 +41,7 @@ describe('storage utilities', () => {
   it('persists, reads, removes, and clears documented app keys cleanly', async () => {
     await setJSON(STORAGE_KEYS.MUSIC_ENABLED, true);
     await setJSON(storyHistoryKey('school'), ['Olá!']);
+    await setJSON(quizSeenKey('all', 'all'), ['v-ser-pres-0']);
     await AsyncStorage.setItem('unrelated_key', 'keep');
 
     const music = await getJSON<boolean>(
@@ -53,6 +55,7 @@ describe('storage utilities', () => {
 
     await clearAppStorage();
     expect(await AsyncStorage.getItem(storyHistoryKey('school'))).toBeNull();
+    expect(await AsyncStorage.getItem(quizSeenKey('all', 'all'))).toBeNull();
     expect(await AsyncStorage.getItem('unrelated_key')).toBe('keep');
   });
 });

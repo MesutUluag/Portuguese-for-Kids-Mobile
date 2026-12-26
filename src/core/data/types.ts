@@ -20,7 +20,49 @@ export interface StoryPage {
   replyTo?: string;
 }
 
-export type Mode = 'cards' | 'story' | 'game8' | 'game1' | 'game2' | 'game3' | 'game4' | 'game5' | 'game6' | 'game7';
+export type Mode = 'cards' | 'story' | 'game9' | 'game8' | 'game1' | 'game2' | 'game3' | 'game4' | 'game5' | 'game6' | 'game7';
+
+export type VerbQuizTense = 'presente' | 'preteritoPerfeito' | 'preteritoImperfeito';
+export type VerbQuizLevel = 'a1' | 'a2';
+export type QuizCategory = 'verb' | 'preposition' | 'adverb' | 'article';
+
+export interface VerbQuizSentence {
+  id: string;
+  /** Key in verbConjugations (exact Portuguese infinitive) */
+  verb: string;
+  tense: VerbQuizTense;
+  level: VerbQuizLevel;
+  /** 0: Eu, 1: Tu, 2: Ele/Ela/Você, 3: Nós, 4: Eles/Elas/Vocês */
+  pronounIndex: 0 | 1 | 2 | 3 | 4;
+  /** Non-empty capitalized text before the blank (trailing space included) */
+  before: string;
+  /** Text after the blank (leading space or punctuation included) */
+  after: string;
+  /** Natural English translation */
+  en: string;
+  /** Natural Turkish translation */
+  tr: string;
+}
+
+export interface StaticQuizSentence {
+  id: string;
+  category: Exclude<QuizCategory, 'verb'>;
+  level: VerbQuizLevel;
+  /** Non-empty capitalized text before the blank (trailing space included) */
+  before: string;
+  /** Text after the blank (leading space or punctuation included) */
+  after: string;
+  /** Exact correct word/contraction filling the blank */
+  answer: string;
+  /** Exactly 3 distinct, unambiguously wrong distractors */
+  distractors: readonly [string, string, string];
+  /** Optional lookup key for PrepositionModal (`prepGroupByWord`) or AdverbModal (`adverbByWord`) */
+  modalKey?: string;
+  /** Natural English translation */
+  en: string;
+  /** Natural Turkish translation */
+  tr: string;
+}
 
 export interface MarketItem {
   id: string;

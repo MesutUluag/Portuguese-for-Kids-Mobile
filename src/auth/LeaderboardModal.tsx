@@ -42,6 +42,7 @@ const ALL_GAMES: GameMeta[] = [
   { mode: 'game5', nameEn: 'Word Scramble', nameTr: 'Kelime Karıştır', emoji: '🔤', level: 2, ptsEn: '13–17 pts', ptsTr: '13–17 puan' },
   { mode: 'game6', nameEn: 'Word Puzzle', nameTr: 'Kelime Yapbozu', emoji: '🧩', level: 3, ptsEn: '30 pts', ptsTr: '30 puan' },
   { mode: 'game8', nameEn: 'Crossword Puzzle', nameTr: 'Çengel Bulmaca', emoji: '✏️', level: 3, ptsEn: '10/word + 25', ptsTr: '10/kelime + 25' },
+  { mode: 'game9', nameEn: 'Quiz', nameTr: 'Quiz', emoji: '📝', level: 3, ptsEn: '4–10 pts', ptsTr: '4–10 puan' },
 ];
 
 const AVATAR_COLORS = [

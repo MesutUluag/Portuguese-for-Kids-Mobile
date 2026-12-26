@@ -1,4 +1,5 @@
 import {
+  calculateGame9Stars,
   GAME3_PAIR_POINTS,
   GAME6_FALLBACK_POINTS,
   GAME6_PUZZLE_POINTS,
@@ -10,6 +11,7 @@ import {
   scoreGame5,
   scoreGame7,
   scoreGame8Word,
+  scoreGame9Question,
 } from '@/utils/gameScoring';
 
 describe('gameScoring (web parity)', () => {
@@ -65,5 +67,18 @@ describe('gameScoring (web parity)', () => {
     expect(scoreGame8Word(false, 4)).toBe(2);
     expect(scoreGame8Word(true, 5)).toBe(0);
     expect(scoreGame8Word(false, 3, true)).toBe(0);
+  });
+
+  it('Game 9 awards full on 1st try, half on 2nd try, 0 on 3rd+, and maps stars', () => {
+    expect(scoreGame9Question('a1', 0)).toBe(8);
+    expect(scoreGame9Question('a1', 1)).toBe(4);
+    expect(scoreGame9Question('a1', 2)).toBe(0);
+    expect(scoreGame9Question('a2', 0)).toBe(10);
+    expect(scoreGame9Question('a2', 1)).toBe(5);
+    expect(scoreGame9Question('a2', 2)).toBe(0);
+    expect(calculateGame9Stars(9, 10)).toBe(3);
+    expect(calculateGame9Stars(7, 10)).toBe(2);
+    expect(calculateGame9Stars(4, 10)).toBe(1);
+    expect(calculateGame9Stars(2, 10)).toBe(0);
   });
 });

@@ -13,6 +13,7 @@ import {
   BookOpen,
   Flame,
   Globe,
+  GraduationCap,
   Grid3x3,
   Headphones,
   Image as ImageIcon,
@@ -45,6 +46,7 @@ import { Game5 } from '@/components/Game5';
 import { Game6 } from '@/components/Game6';
 import { Game7 } from '@/components/Game7';
 import { Game8 } from '@/components/Game8';
+import { Game9 } from '@/components/Game9';
 import { StoryMode, type AppStoryPrefetch } from '@/story/StoryMode';
 import { buildStoryImagePrompt, fetchAndCacheStoryImage } from '@/api/image';
 import { getNewStoryPage, loadStoredHistory } from '@/api/story';
@@ -109,6 +111,7 @@ type NavModeItem = {
 const NAV_MODES: readonly NavModeItem[] = [
   { mode: 'cards', labelEn: 'Cards', labelTr: 'Kartlar', bg: colors.amber, border: colors.amberPale, Icon: LayoutGrid },
   { mode: 'story', labelEn: 'Story', labelTr: 'Hikaye', bg: colors.cyan, border: colors.cyanLight, Icon: BookOpen },
+  { mode: 'game9', labelEn: 'Quiz', labelTr: 'Quiz', bg: '#4f46e5', border: '#c7d2fe', Icon: GraduationCap },
   { mode: 'game8', labelEn: 'Crossword', labelTr: 'Çengel Bulmaca', bg: '#059669', border: colors.greenLight, Icon: Grid3x3 },
   { mode: 'game1', labelEn: 'Picture Game', labelTr: 'Resim Oyunu', bg: colors.green, border: colors.greenLight, Icon: ImageIcon },
   { mode: 'game2', labelEn: 'Listen & Find', labelTr: 'Dinle & Bul', bg: colors.pink, border: colors.pinkLight, Icon: Headphones },
@@ -598,6 +601,14 @@ function AppShell() {
                 recentGain={recentGain}
                 gainKey={gainKey}
                 onScore={(pts) => handleGameScore('game8', pts)}
+              />
+            ) : effectiveMode === 'game9' ? (
+              <Game9
+                language={language}
+                score={getScoreForMode('game9')}
+                recentGain={recentGain}
+                gainKey={gainKey}
+                onScore={(pts) => handleGameScore('game9', pts)}
               />
             ) : (
               <StoryMode

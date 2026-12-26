@@ -45,7 +45,12 @@ const DIRECT_COPIES = [
   ['src/data/adverbData.ts', 'src/core/data/adverbData.ts'],
   ['src/data/prepGroups.ts', 'src/core/data/prepGroups.ts'],
   ['src/data/storyData.ts', 'src/core/data/storyData.ts'],
+  ['src/data/verbQuizSentences.ts', 'src/core/data/verbQuizSentences.ts'],
+  ['src/data/prepQuizSentences.ts', 'src/core/data/prepQuizSentences.ts'],
+  ['src/data/adverbQuizSentences.ts', 'src/core/data/adverbQuizSentences.ts'],
+  ['src/data/articleQuizSentences.ts', 'src/core/data/articleQuizSentences.ts'],
   ['src/utils/crosswordGenerator.ts', 'src/core/utils/crosswordGenerator.ts'],
+  ['src/utils/verbQuizEngine.ts', 'src/core/utils/verbQuizEngine.ts'],
   ['src/utils/wikiImagePolicy.ts', 'src/core/utils/wikiImagePolicy.ts'],
   ['src/story/sceneTheme.ts', 'src/core/story/sceneTheme.ts'],
 ];
@@ -89,6 +94,10 @@ export * from './storyData';
 export * from './prepGroups';
 export * from './adverbData';
 export * from './verbConjugations';
+export * from './verbQuizSentences';
+export * from './prepQuizSentences';
+export * from './adverbQuizSentences';
+export * from './articleQuizSentences';
 export * from './storyTopics';
 export {
   marketItems,

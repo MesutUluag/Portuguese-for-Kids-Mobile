@@ -5,6 +5,10 @@ export * from './storyData';
 export * from './prepGroups';
 export * from './adverbData';
 export * from './verbConjugations';
+export * from './verbQuizSentences';
+export * from './prepQuizSentences';
+export * from './adverbQuizSentences';
+export * from './articleQuizSentences';
 export * from './storyTopics';
 export {
   marketItems,

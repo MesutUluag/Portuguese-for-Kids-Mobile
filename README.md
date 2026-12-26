@@ -197,3 +197,4 @@ All persistent keys are registered centrally in `STORAGE_KEYS` and wiped by `cle
 | `WIKI_IMAGE_CACHE` | `kids_wiki_img_cache_v1` | Cached Wikimedia thumbnail URLs per English word |
 | `STORY_HISTORY_PREFIX` | `story_history_` | Per-context generated story sentence history |
 | `NICKNAME_CONFIRMED_PREFIX` | `kids_nickname_confirmed_v1_` | Per-UID nickname confirmation flag |
+| `QUIZ_SEEN_PREFIX` | `game9_seen_ids_v2_` | Per-(level, topic) seen Quiz question IDs for non-repeating rounds |

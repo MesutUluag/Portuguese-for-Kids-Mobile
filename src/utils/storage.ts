@@ -1,5 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { StoryContext } from '@/core/data/storyTopics';
+import type {
+  QuizTopicFilter,
+  VerbQuizLevelFilter,
+} from '@/core/utils/verbQuizEngine';
 
 /**
  * Documented AsyncStorage key registry for Portuguese for Kids Mobile.
@@ -15,6 +19,7 @@ export const STORAGE_KEYS = {
   WIKI_IMAGE_CACHE: 'kids_wiki_img_cache_v1',
   STORY_HISTORY_PREFIX: 'story_history_',
   NICKNAME_CONFIRMED_PREFIX: 'kids_nickname_confirmed_v1_',
+  QUIZ_SEEN_PREFIX: 'game9_seen_ids_v2_',
 } as const;
 
 export function storyHistoryKey(context: StoryContext): string {
@@ -23,6 +28,13 @@ export function storyHistoryKey(context: StoryContext): string {
 
 export function nicknameConfirmedKey(uid: string): string {
   return `${STORAGE_KEYS.NICKNAME_CONFIRMED_PREFIX}${uid}`;
+}
+
+export function quizSeenKey(
+  level: VerbQuizLevelFilter,
+  topic: QuizTopicFilter,
+): string {
+  return `${STORAGE_KEYS.QUIZ_SEEN_PREFIX}${level}_${topic}`;
 }
 
 /**
@@ -90,6 +102,7 @@ export async function clearAppStorage(): Promise<void> {
       STORAGE_KEYS.WIKI_IMAGE_CACHE,
       STORAGE_KEYS.STORY_HISTORY_PREFIX,
       STORAGE_KEYS.NICKNAME_CONFIRMED_PREFIX,
+      STORAGE_KEYS.QUIZ_SEEN_PREFIX,
     ];
     const keysToRemove = allKeys.filter((k) =>
       prefixes.some((prefix) => k === prefix || k.startsWith(prefix)),

@@ -1,7 +1,11 @@
 /**
- * Pure scoring functions for Games 1–8, matching the exact
- * logic of the original web components in Portugese-for-Kids/src/components/.
+ * Pure scoring functions for Games 1–9, matching the exact
+ * logic of the web components in Portugese-for-Kids/src/components/.
  */
+export {
+  calculateGame9Stars,
+  scoreGame9Question,
+} from '@/core/utils/verbQuizEngine';
 
 export const GAME3_PAIR_POINTS = 4;
 export const GAME6_PUZZLE_POINTS = 30;
